@@ -183,6 +183,14 @@ addEventListener("keydown",e=>{
 addEventListener("wheel",e=>{const n=performance.now();if(n-wheelT<900||Math.abs(e.deltaY)<6)return;wheelT=n;e.deltaY<0?go(tgt):back()},{passive:true});
 $("#back").onclick=back;
 const gz=new THREE.Vector3(0,0,1),gq=new THREE.Quaternion(),gq0=new THREE.Quaternion(),gq1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),ge=new THREE.Euler(),D2R=PI/180;
+let tgtSince=0,stepT=[],lastStep=0,mgx=0,mgy=0,mgz=0;const STEP_T=2.4;
+function onMotion(e){
+ if(!gOn)return;let a;const l=e.acceleration;
+ if(l&&l.x!=null)a=Math.hypot(l.x,l.y,l.z);
+ else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;mgx=mgx*.9+g.x*.1;mgy=mgy*.9+g.y*.1;mgz=mgz*.9+g.z*.1;a=Math.hypot(g.x-mgx,g.y-mgy,g.z-mgz)}
+ const now=performance.now();
+ if(a>STEP_T&&now-lastStep>380){lastStep=now;stepT=stepT.filter(t=>now-t<2400);stepT.push(now);sfx("tick");
+  if(act<0&&dir===0&&tgt>=0&&now-tgtSince>700&&stepT.length>=2){stepT=[];go(tgt)}}}
 let got=false;function onOri(e){if(e.alpha==null)return;got=true;const o=(screen.orientation?screen.orientation.angle:window.orientation||0)*D2R;
  ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gq.setFromEuler(ge).multiply(gq1).multiply(gq0.setFromAxisAngle(gz,-o));
  ge.setFromQuaternion(gq,"YXZ");if(g0===null)g0=ge.y;gy=wrap(ge.y-g0);gp=ge.x}
@@ -196,16 +204,16 @@ gb.onclick=async()=>{
  if(gb.dataset.o){window.open(location.href,"_blank");return}
  if(gOn){g0=null;return}
  let r="granted";
- try{const DO=window.DeviceOrientationEvent;if(DO&&DO.requestPermission)r=await DO.requestPermission()}catch(x){r="error"}
+ try{const DO=window.DeviceOrientationEvent,DM=window.DeviceMotionEvent;if(DM&&DM.requestPermission)try{DM.requestPermission().catch(()=>0)}catch(q){}if(DO&&DO.requestPermission)r=await DO.requestPermission()}catch(x){r="error"}
  if(r!=="granted"){if(top!==self)toTab();else note("Access denied. Fully quit Safari, reopen the page and choose “Allow” (or Settings › Safari › Clear History and Website Data).");return}
- got=false;addEventListener("deviceorientation",onOri);gOn=true;g0=null;gb.classList.add("on");gb.title="Recenter view";mode="";
- setTimeout(()=>{if(!got){gOn=false;removeEventListener("deviceorientation",onOri);gb.classList.remove("on");if(top!==self)toTab();else note("No gyroscope data received on this device.")}},1500)};
+ got=false;addEventListener("deviceorientation",onOri);addEventListener("devicemotion",onMotion);gOn=true;g0=null;gb.classList.add("on");gb.title="Recenter view";mode="";
+ setTimeout(()=>{if(!got){gOn=false;removeEventListener("deviceorientation",onOri);removeEventListener("devicemotion",onMotion);gb.classList.remove("on");if(top!==self)toTab();else note("No gyroscope data received on this device.")}},1500)};
 $("#cta").onclick=()=>note("Next step: dates and travellers (mock-up)");
 
 function hud(){
  const m=act<0?"room":p>.9?"in":"mv";if(m===mode)return;mode=m;
  $("#top").classList.toggle("off",m!=="room");$("#brand").style.opacity=m==="room"?1:0;$("#back").classList.toggle("on",m!=="room");$("#cta").classList.toggle("on",m==="in");
- $("#hint").textContent={room:gOn?"Tilt your phone towards the floor, then tap the footsteps":"ontouchstart" in window?"":"Look down at the floor (move the mouse to the bottom of the screen), then click the footsteps · or press ↑",mv:"",in:""}[m];
+ $("#hint").textContent={room:"",mv:"",in:""}[m];
  if(m==="in"){const d=cards[act].d;$("#cta").innerHTML=ico("CalendarCheck")+"€"+d.pr;$("#cta").setAttribute("aria-label","Book "+d.n)}}
 
 /* ---------- Sound ---------- */
@@ -277,7 +285,7 @@ function tick(now){
  cy+=wrap(ty-cy)*.14;cp+=(tp-cp)*.14;cam.rotation.set(cp,cy,0);
  Hs.set(-Math.sin(cy)*.9,1.6,.9*(1-Math.cos(cy)));if(act>=0){const c=cards[act];c.g.updateMatrixWorld(true);E.set(0,1.6,-1.5).applyMatrix4(c.g.matrixWorld);cam.position.lerpVectors(Hs,E,sm(p))}else cam.position.copy(Hs);
  tgt=-1;if(act<0){let b=.32;cards.forEach((c,i)=>{const d=Math.abs(wrap(cy+c.a));if(d<b){b=d;tgt=i}})}
- if(tgt!==lastTgt){if(tgt>=0)sfx("tick");lastTgt=tgt}
+ if(tgt!==lastTgt){if(tgt>=0)sfx("tick");lastTgt=tgt;tgtSince=performance.now()}
  const look=Math.max(0,Math.min(1,(-cp-.5)/.35)),fade=sm((p-.82)/.18),pk=cam.aspect<1?2.1:(Math.min(innerWidth,innerHeight)<700?2.9:1.25);
  cam.getWorldDirection(F);
  cards.forEach((c,i)=>{
