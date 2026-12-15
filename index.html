@@ -165,7 +165,7 @@ let act=-1,p=0,dir=0,mx=0,my=0,by=0,bp=0,cy=0,cp=0,tgt=-1,t=0,last=performance.n
 const cvn=renderer.domElement,rc=new THREE.Raycaster(),S=new THREE.Vector3(0,1.6,0),E=new THREE.Vector3(),V=new THREE.Vector3(),F=new THREE.Vector3();
 function go(i){if(act<0&&dir===0&&i>=0){act=i;dir=1;sfx("whoosh",1)}}
 let aligning=false;
-function back(){if(act<0||aligning)return;if(p<.999){dir=-1;sfx("whoosh",-1)}else aligning=true}
+function back(){if(act<0||dir<0)return;if(p>=.58){const c=cards[act],u=wrap(cy+c.a);c.wd.g.children[0].rotation.y-=u;c.poi.rotation.y-=u;by-=u;cy-=u}dir=-1;sfx("whoosh",-1)}
 let down=null;
 cvn.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,m:0};cvn.setPointerCapture(e.pointerId)});
 cvn.addEventListener("pointermove",e=>{
@@ -270,7 +270,7 @@ function audioInit(){
 }
 function audioTick(){
  if(!AU.ctx)return;const t=AU.ctx.currentTime;
- for(let i=0;i<5;i++){const v=i===4?(act>=0?1-sm(p):1):act>=0?(i===act?sm(p):0):(i===tgt?.22:0);AU.lv[i]=v;AU.w[i].gain.setTargetAtTime(v*(i===4?.9:1),t,.2)}}
+ for(let i=0;i<5;i++){const v=i===4?0:act>=0?(i===act?.4+.6*sm(p):0):(i===tgt?.4:0);AU.lv[i]=v;AU.w[i].gain.setTargetAtTime(v*(i===4?.9:1),t,.2)}}
 function sbIcon(){const h=ico(AU.on?"Volume2":"VolumeX");$("#sbtn").innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):(AU.on?"♪":"×")}
 function toggleSound(){audioInit();AU.on=!AU.on;if(AU.m)AU.m.gain.setTargetAtTime(AU.on?.85:0,AU.ctx.currentTime,.08);if(AU.on&&AU.ctx)AU.ctx.resume();sbIcon()}
 sbIcon();(()=>{const h=ico("Rotate3d");gb.innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):"⟳"})();$("#sbtn").onclick=toggleSound;
@@ -301,7 +301,7 @@ function tick(now){
   c.fr.visible=!on||p<.3;c.fm.opacity=i===tgt?.95:.6;
   const st=!on||p<.58;c.wd.M.forEach(m=>m.stencilWrite=st);
   c.g.visible=act<0||on||p<.97;
-  c.poi.visible=on&&p>.8;if(on)c.bk.rotation.y=cy+c.a;
+  c.poi.visible=on&&p>.8;if(on)c.bk.rotation.y=cy+c.a-c.poi.rotation.y;
   if(i===tgt&&act<0){const q=c.g.worldToLocal(V.copy(cam.position)),L2=Math.hypot(q.x,q.z)||1,dx=-q.x/L2,dz=-q.z/L2,th=Math.atan2(-dx,-dz);c.fp.children.forEach(f=>{f.position.set(q.x+dx*f.userData.d-dz*.09*f.userData.side,.02,q.z+dz*f.userData.d+dx*.09*f.userData.side);f.rotation.y=th})}
   c.fp.children.forEach((f,j)=>f.material.opacity=i===tgt&&act<0?look*(f.userData.txt?.95:.5+.45*Math.sin(t*5-j*1.3)):0);
   c.bk.children.forEach((f,j)=>f.material.opacity=on&&fade>0?fade*look*(f.userData.txt?.95:.5+.45*Math.sin(t*5-j*1.3)):0);
