@@ -183,17 +183,23 @@ addEventListener("keydown",e=>{
 addEventListener("wheel",e=>{const n=performance.now();if(n-wheelT<900||Math.abs(e.deltaY)<6)return;wheelT=n;e.deltaY<0?go(tgt):back()},{passive:true});
 $("#back").onclick=back;
 const gz=new THREE.Vector3(0,0,1),gq=new THREE.Quaternion(),gq0=new THREE.Quaternion(),gq1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),ge=new THREE.Euler(),D2R=PI/180;
-let tgtSince=0,stepT=[],lastStep=0,mgx=0,mgy=0,mgz=0;const STEP_T=2.4;
+let tgtSince=0,lastStep=0,lastMove=0,pcy=0,pcp=0,gyaw=0,fbuf=[],mgx=0,mgy=0,mgz=0;
+const STEP_T=2.4,BACK_SIGN=1,BACK_T=.5,gqd=new THREE.Quaternion(),av=new THREE.Vector3();
+const dbg=location.hash==="#debug"?document.body.appendChild(Object.assign(document.createElement("div"),{style:"position:fixed;left:8px;top:70px;z-index:9;font:12px monospace;color:#fff;background:#0008;padding:4px 8px;border-radius:8px;pointer-events:none"})):null;
 function onMotion(e){
- if(!gOn)return;let a;const l=e.acceleration;
- if(l&&l.x!=null)a=Math.hypot(l.x,l.y,l.z);
+ if(!gOn)return;let a;const l=e.acceleration,now=performance.now();
+ if(l&&l.x!=null){a=Math.hypot(l.x,l.y,l.z);av.set(l.x,l.y,l.z).applyQuaternion(gqd);fbuf.push([now,-(av.x*Math.sin(gyaw)+av.z*Math.cos(gyaw))]);while(fbuf.length&&now-fbuf[0][0]>500)fbuf.shift()}
  else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;mgx=mgx*.9+g.x*.1;mgy=mgy*.9+g.y*.1;mgz=mgz*.9+g.z*.1;a=Math.hypot(g.x-mgx,g.y-mgy,g.z-mgz)}
- const now=performance.now();
- if(a>STEP_T&&now-lastStep>380){lastStep=now;stepT=stepT.filter(t=>now-t<2400);stepT.push(now);sfx("tick");
-  if(act<0&&dir===0&&tgt>=0&&now-tgtSince>700&&stepT.length>=2){stepT=[];go(tgt)}}}
+ if(a>STEP_T&&now-lastStep>380){lastStep=now;sfx("tick");setTimeout(()=>stepDone(now,a),130)}}
+function stepDone(t0,a){
+ const seg=fbuf.filter(q=>q[0]>t0-80&&q[0]<t0+130),s=seg.length?seg.reduce((x,q)=>x+q[1],0)/seg.length*BACK_SIGN:0,steady=performance.now()-lastMove>500;
+ if(dbg)dbg.textContent="step a="+a.toFixed(1)+"  fwd="+s.toFixed(2)+(steady?"  steady":"  moving");
+ if(!steady)return;
+ if(act<0&&dir===0&&tgt>=0&&t0-tgtSince>700)go(tgt);
+ else if(act>=0&&p>=.999&&dir===0&&!aligning&&s>BACK_T)back()}
 let got=false;function onOri(e){if(e.alpha==null)return;got=true;const o=(screen.orientation?screen.orientation.angle:window.orientation||0)*D2R;
- ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gq.setFromEuler(ge).multiply(gq1).multiply(gq0.setFromAxisAngle(gz,-o));
- ge.setFromQuaternion(gq,"YXZ");if(g0===null)g0=ge.y;gy=wrap(ge.y-g0);gp=ge.x}
+ ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gqd.setFromEuler(ge);gq.copy(gqd).multiply(gq1).multiply(gq0.setFromAxisAngle(gz,-o));
+ ge.setFromQuaternion(gq,"YXZ");gyaw=ge.y;if(g0===null)g0=ge.y;gy=wrap(ge.y-g0);gp=ge.x}
 if("ontouchstart" in window&&window.DeviceOrientationEvent)$("#gyro").classList.add("show");
 const Hs=new THREE.Vector3();
 function ico(n){try{return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px">'+lucide.icons[n][2].map(([t,a])=>"<"+t+" "+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(" ")+"/>").join("")+"</svg>"}catch(e){return""}}
@@ -258,7 +264,7 @@ function audioInit(){
  rep(3,()=>burst(3,{f:2500+Math.random()*3000,q:.8,dur:.02+Math.random()*.04,vol:.03+Math.random()*.08,pan:R()*.4}),.05,.35);
  rep(3,()=>{const sc=[146.8,155.6,185,196,220,233.1,293.7],pick=()=>sc[Math.random()*sc.length|0];tone(3,{type:"triangle",f:pick(),dur:1.6,vol:.07,att:.004,pan:-.3,rev:.8});if(Math.random()<.5)setTimeout(()=>tone(3,{type:"triangle",f:pick(),dur:1.4,vol:.06,att:.004,pan:-.3,rev:.8}),300+Math.random()*400)},5,11);
  /* portal effects */
- AU.whoosh=d=>{const t=ctx.currentTime+(d>0?.5:1.2),s=N(),f=F("bandpass",d>0?250:3500,1.2),g=G(0);f.frequency.setValueAtTime(d>0?250:3500,t);f.frequency.exponentialRampToValueAtTime(d>0?3500:250,t+1.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);s.connect(f);f.connect(g);g.connect(m);s.stop(t+1.6);if(d>0)setTimeout(()=>tone(-1,{f:523.25,dur:1.6,vol:.05,att:.2,rev:.8}),500)};
+ AU.whoosh=d=>{const t=ctx.currentTime+(d>0?.5:1.2),s=N(),f=F("bandpass",d>0?250:1600,d>0?1.2:.7),g=G(0);f.frequency.setValueAtTime(d>0?250:1600,t);f.frequency.exponentialRampToValueAtTime(d>0?3500:250,t+1.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(d>0?.22:.06,t+(d>0?.5:.7));g.gain.exponentialRampToValueAtTime(.0001,t+1.4);s.connect(f);f.connect(g);g.connect(m);s.stop(t+1.6);if(d>0)setTimeout(()=>tone(-1,{f:523.25,dur:1.6,vol:.05,att:.2,rev:.8}),500)};
  AU.tick=()=>tone(-1,{f:1320,f2:990,dur:.06,vol:.03});
  if(ctx.state!=="running")ctx.resume();
 }
@@ -282,7 +288,7 @@ function tick(now){
  if(aligning||dir<0){const k0=.7+.6*sm(p),dy=wrap(-cards[act].a-gy+mx*k0-by),dp=-gp+my*.8-bp;by+=dy*.1;bp+=dp*.1;if(aligning&&Math.abs(dy)<.04&&Math.abs(dp)<.04){aligning=false;dir=-1;sfx("whoosh",-1)}}
  const k=.7+.6*sm(p),mo=down&&0;
  const ty=by+gy-mx*k,tp=Math.max(-1.1,Math.min(1.1,bp+gp-my*.8));
- cy+=wrap(ty-cy)*.14;cp+=(tp-cp)*.14;cam.rotation.set(cp,cy,0);
+ cy+=wrap(ty-cy)*.14;cp+=(tp-cp)*.14;if(Math.abs(wrap(cy-pcy))+Math.abs(cp-pcp)>.025)lastMove=performance.now();pcy=cy;pcp=cp;cam.rotation.set(cp,cy,0);
  Hs.set(-Math.sin(cy)*.9,1.6,.9*(1-Math.cos(cy)));if(act>=0){const c=cards[act];c.g.updateMatrixWorld(true);E.set(0,1.6,-1.5).applyMatrix4(c.g.matrixWorld);cam.position.lerpVectors(Hs,E,sm(p))}else cam.position.copy(Hs);
  tgt=-1;if(act<0){let b=.32;cards.forEach((c,i)=>{const d=Math.abs(wrap(cy+c.a));if(d<b){b=d;tgt=i}})}
  if(tgt!==lastTgt){if(tgt>=0)sfx("tick");lastTgt=tgt;tgtSince=performance.now()}
