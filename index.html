@@ -28,9 +28,15 @@ canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.35))}
 #gyro{display:none;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));padding:11px 18px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}#gyro.show{display:grid}
 #gyro.on,#arbtn.on{background:#fff;color:#1b1f27;text-shadow:none}
-#dock{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
-#dock>button{position:static;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
-#dock>#gyro:not(.show){display:none}
+#dock{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px}
+#dmenu{display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#dock button{position:static;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
+#dmenu button{opacity:0;transform:translateY(18px) scale(.4);pointer-events:none;transition:opacity .22s ease,transform .3s cubic-bezier(.5,0,.8,.4),background .2s,color .2s;transition-delay:calc((3 - var(--i))*35ms)}
+#dock.open #dmenu,#dock.open #dmenu button{pointer-events:auto}
+#dock.open #dmenu button{opacity:1;transform:none;transition:opacity .25s ease,transform .45s cubic-bezier(.2,1.5,.4,1),background .2s,color .2s;transition-delay:calc(var(--i)*60ms)}
+#dockbtn svg{transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+#dock.open #dockbtn svg{transform:rotate(135deg)}
+#dock #gyro:not(.show){display:none}
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:-1}
 body.ar #cam{display:block}
 body.ar{background:transparent!important}
@@ -46,7 +52,7 @@ body.vr .f,body.vr #vg{display:none!important}
 <button id="back" class="f g">← Step back</button>
 <button id="cta" class="f g"></button>
 <div id="hint" class="f g"></div>
-<div id="dock" class="f"><button id="vrbtn" class="g" aria-label="Virtual headset mode" title="Virtual headset mode"></button><button id="arbtn" class="g" aria-label="Show my real room" title="Show my real room"></button><button id="gyro" class="g" aria-label="Enable gyroscope" title="Enable gyroscope"></button><button id="sbtn" class="g" aria-label="Sound on/off"></button></div>
+<div id="dock" class="f"><div id="dmenu"><button id="vrbtn" class="g" style="--i:3" aria-label="Virtual headset mode" title="Virtual headset mode"></button><button id="arbtn" class="g" style="--i:2" aria-label="Show my real room" title="Show my real room"></button><button id="gyro" class="g" style="--i:1" aria-label="Enable gyroscope" title="Enable gyroscope"></button><button id="sbtn" class="g" style="--i:0" aria-label="Sound on/off"></button></div><button id="dockbtn" class="g" aria-label="Menu" title="Menu"></button></div>
 <button id="vrx" class="g">Exit VR</button>
 <div id="toast" class="f g">Next step: dates and travellers (mock-up)</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -94,7 +100,7 @@ const pano=k=>{const t=TL.load(IMG[k]);t.minFilter=THREE.LinearFilter;t.generate
 const sphereGeo=r=>new THREE.SphereGeometry(r,64,32).scale(-1,1,1);
 const rotFor=(x0,W)=>-PI/2+(x0/W-.5)*2*PI;
 const room=new THREE.Mesh(sphereGeo(50),new THREE.MeshBasicMaterial({map:pano("salon")}));
-room.position.y=1.6;room.rotation.y=rotFor(1000,1774);scene.add(room);
+room.position.y=1.6;room.rotation.y=rotFor(150,1774);scene.add(room);
 function buildWorld(d,ref){
  const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({map:pano(d.img),transparent:true,depthTest:false,depthWrite:false,stencilWrite:true,stencilRef:ref,stencilFunc:THREE.EqualStencilFunc});
  const sp=new THREE.Mesh(sphereGeo(60),m);sp.rotation.y=rotFor(d.x0,d.W);sp.renderOrder=10;g.add(sp);return{g,M:[m]}}
@@ -194,7 +200,7 @@ addEventListener("wheel",e=>{const n=performance.now();if(n-wheelT<900||Math.abs
 $("#back").onclick=back;
 const gz=new THREE.Vector3(0,0,1),gq=new THREE.Quaternion(),gq0=new THREE.Quaternion(),gq1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),ge=new THREE.Euler(),D2R=PI/180;
 let tgtSince=0,lastStep=0,lastMove=0,pcy=0,pcp=0,gyaw=0,fbuf=[],mgx=0,mgy=0,mgz=0;
-const STEP_T=2.4,BACK_SIGN=1,BACK_T=.5,gqd=new THREE.Quaternion(),av=new THREE.Vector3();
+const STEP_T=2.4,BACK_SIGN=1,BACK_T=.5,EXIT_DIR=false,gqd=new THREE.Quaternion(),av=new THREE.Vector3();
 const dbg=location.hash==="#debug"?document.body.appendChild(Object.assign(document.createElement("div"),{style:"position:fixed;left:8px;top:70px;z-index:9;font:12px monospace;color:#fff;background:#0008;padding:4px 8px;border-radius:8px;pointer-events:none"})):null;
 function onMotion(e){
  if(!gOn)return;let a;const l=e.acceleration,now=performance.now();
@@ -206,9 +212,9 @@ function stepDone(t0,a){
  if(dbg)dbg.textContent="step a="+a.toFixed(1)+"  fwd="+s.toFixed(2)+(steady?"  steady":"  moving");
  if(!steady)return;
  if(act<0&&dir===0&&tgt>=0&&t0-tgtSince>700)go(tgt);
- else if(act>=0&&p>=.999&&dir===0&&!aligning&&s>BACK_T)back()}
+ else if(act>=0&&p>=.999&&dir===0&&!aligning&&(!EXIT_DIR||s>BACK_T))back()}
 let got=false;function onOri(e){if(e.alpha==null)return;got=true;const o=(screen.orientation?screen.orientation.angle:window.orientation||0)*D2R;
- ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gqd.setFromEuler(ge);gq.copy(gqd).multiply(gq1).multiply(gq0.setFromAxisAngle(gz,-o));
+ ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gqd.setFromEuler(ge).multiply(gq1);gq.copy(gqd).multiply(gq0.setFromAxisAngle(gz,-o));
  ge.setFromQuaternion(gq,"YXZ");gyaw=ge.y;if(g0===null)g0=ge.y;gy=wrap(ge.y-g0);gp=ge.x}
 if("ontouchstart" in window&&window.DeviceOrientationEvent)$("#gyro").classList.add("show");
 let kk=.7;const Hs=new THREE.Vector3(),P1=new THREE.Vector3(),P2=new THREE.Vector3();
@@ -299,6 +305,7 @@ async function setAR(on){
  document.body.classList.toggle("ar",AR.on);$("#arbtn").classList.toggle("on",AR.on);
  scene.background=AR.on?null:new THREE.Color("#1f1a15");renderer.setClearColor(AR.on?0x000000:0x1f1a15,AR.on?0:1)}
 $("#arbtn").onclick=()=>setAR(!AR.on);
+const vt=new THREE.VideoTexture($("#cam"));vt.minFilter=THREE.LinearFilter;vt.generateMipmaps=false;
 const rtE=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,stencilBuffer:true,depthBuffer:true}),dScene=new THREE.Scene(),dCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),eyeCam=new THREE.PerspectiveCamera(90,1,.05,300),eOff=new THREE.Vector3();
 dScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:rtE.texture}},depthTest:false,depthWrite:false,
  vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
@@ -306,19 +313,25 @@ dScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial(
 function renderVR(){
  const W=innerWidth,H=innerHeight,pr=renderer.getPixelRatio(),hw=Math.floor(W/2);
  rtE.setSize(hw*pr,H*pr);eyeCam.aspect=hw/H;eyeCam.fov=80+12*sm(p);eyeCam.updateProjectionMatrix();cam.updateMatrixWorld();renderer.setScissorTest(true);
+ const bgOld=scene.background;
+ if(AR.on){const v=$("#cam"),vw=v.videoWidth||16,vh=v.videoHeight||9,ea=hw/H;let rx=1,ry=1;if(vw/vh>ea)rx=vh*ea/vw;else ry=vw/(vh*ea);vt.repeat.set(rx,ry);vt.offset.set((1-rx)/2,(1-ry)/2);vt.needsUpdate=true;scene.background=vt}
  for(let k=0;k<2;k++){
   eyeCam.quaternion.copy(cam.quaternion);eOff.set(k?.032:-.032,0,0).applyQuaternion(cam.quaternion);eyeCam.position.copy(cam.position).add(eOff);
   renderer.setRenderTarget(rtE);renderer.render(scene,eyeCam);
   renderer.setRenderTarget(null);renderer.setViewport(k*hw,0,hw,H);renderer.setScissor(k*hw,0,hw,H);renderer.render(dScene,dCam)}
- renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
+ scene.background=bgOld;renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
 async function setVR(on){
  if(on&&!gOn&&gb.onclick)gb.onclick();
- if(on&&AR.on)setAR(false);
  VR.on=on;document.body.classList.toggle("vr",on);
  try{if(on)await document.documentElement.requestFullscreen()}catch(e){}
  try{if(on)await screen.orientation.lock("landscape")}catch(e){}
  if(!on){try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation.unlock()}catch(e){}}}
 $("#vrbtn").onclick=()=>setVR(!VR.on);$("#vrx").onclick=()=>setVR(false);
+setIcon("#dockbtn","Plus","+");
+let dockT=0;function setDock(o){$("#dock").classList.toggle("open",o);clearTimeout(dockT);if(o)dockT=setTimeout(()=>setDock(false),5000)}
+$("#dockbtn").onclick=()=>setDock(!$("#dock").classList.contains("open"));
+$("#dmenu").addEventListener("click",()=>{if($("#dock").classList.contains("open"))setDock(true)});
+cvn.addEventListener("pointerdown",()=>setDock(false));
 
 /* ---------- Boucle ---------- */
 function tick(now){
