@@ -27,26 +27,35 @@ canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.35))}
 #gyro{display:none;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));padding:11px 18px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}#gyro.show{display:grid}
-#gyro.on{background:#fff;color:#1b1f27;text-shadow:none}
+#gyro.on,#arbtn.on{background:#fff;color:#1b1f27;text-shadow:none}
+#dock{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#dock>button{position:static;width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
+#dock>#gyro:not(.show){display:none}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:-1}
+body.ar #cam{display:block}
+body.ar{background:transparent!important}
+#vrx{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;padding:8px 16px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;border-radius:99px}
+body.vr #vrx{display:block}
+body.vr .f,body.vr #vg{display:none!important}
 #gyro{right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;place-items:center;font-size:20px}
 #sbtn{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
 @media (max-width:760px){#brand{display:none}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 </style></head><body>
-<div id="vg"></div><div id="brand" class="f g">Horizons</div>
+<video id="cam" playsinline muted autoplay></video><div id="vg"></div><div id="brand" class="f g">Horizons</div>
 <div id="top" class="f g"><b>Activities</b></div>
 <button id="back" class="f g">← Step back</button>
 <button id="cta" class="f g"></button>
 <div id="hint" class="f g"></div>
-<button id="gyro" class="f g" aria-label="Enable gyroscope" title="Enable gyroscope"></button>
-<button id="sbtn" class="f g" aria-label="Sound on/off"></button>
+<div id="dock" class="f"><button id="vrbtn" class="g" aria-label="Virtual headset mode" title="Virtual headset mode"></button><button id="arbtn" class="g" aria-label="Show my real room" title="Show my real room"></button><button id="gyro" class="g" aria-label="Enable gyroscope" title="Enable gyroscope"></button><button id="sbtn" class="g" aria-label="Sound on/off"></button></div>
+<button id="vrx" class="g">Exit VR</button>
 <div id="toast" class="f g">Next step: dates and travellers (mock-up)</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
 const IMG={"dolo": "assets/dolomites.jpg", "alg": "assets/algarve.jpg", "ara": "assets/arashiyama.jpg", "mer": "assets/merzouga.jpg", "salon": "assets/living-room.jpg"};
 const $=s=>document.querySelector(s),PI=Math.PI;
-const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x1f1a15,1);
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color("#1f1a15");
 const cam=new THREE.PerspectiveCamera(62,1,.05,300);cam.rotation.order="YXZ";
@@ -172,6 +181,7 @@ cvn.addEventListener("pointermove",e=>{
  if(e.pointerType==="mouse"){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}
  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;down.m+=Math.abs(dx)+Math.abs(dy);down.x=e.clientX;down.y=e.clientY;by+=dx*.005;bp=Math.max(-1.2,Math.min(1.2,bp+dy*.004))}});
 cvn.addEventListener("pointerup",e=>{
+ if(VR.on){if(down&&down.m<6){if(act<0)go(tgt);else if(p>.95)back()}down=null;return}
  if(down&&down.m<6){cam.updateMatrixWorld();rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   if(act<0){const h=rc.intersectObjects(cards.flatMap(c=>[c.win,...c.fp.children]),false)[0];if(h){const j=h.object.userData.i;if(h.object===cards[j].win||j===tgt)go(j)}}
   else if(p>.95&&!aligning){if(rc.intersectObjects(cards[act].bk.children,false)[0])back()}}
@@ -255,9 +265,9 @@ function audioInit(){
  {const w=G(.22);L(w.gain,.11,.16);L(w.gain,.037,.05);bed(1,N(bb),F("lowpass",700),w);const f=G(.05);L(f.gain,.105,.04);bed(1,N(),F("highpass",1800),f);bed(1,N(),F("bandpass",800,.5),G(.025))}
  rep(1,()=>{const f=1300+Math.random()*300,p=R(),n=2+Math.random()*2|0;for(let k=0;k<n;k++)setTimeout(()=>{tone(1,{type:"triangle",f,f2:f*.62,dur:.5,vol:.03,pan:p,rev:.5});tone(1,{type:"triangle",f:f*2,f2:f*1.3,dur:.4,vol:.01,pan:p,rev:.5})},k*420)},7,16);
  /* 2 Arashiyama: bamboo rustle, stream, shishi-odoshi, warbler */
- {const b=G(.05);L(b.gain,.21,.035);bed(2,N(),F("bandpass",3200,1.2),b);bed(2,N(),F("lowpass",300),G(.04));const s=G(.07);L(s.gain,7,.02);L(s.gain,.3,.02);bed(2,N(),F("bandpass",1800,.7),s)}
+ {const b=G(.04);L(b.gain,.21,.028);bed(2,N(),F("bandpass",3200,1.2),b);bed(2,N(),F("lowpass",300),G(.03));const s=G(.03);L(s.gain,.23,.008);L(s.gain,.41,.006);bed(2,N(),F("bandpass",1500,.45),s)}
  rep(2,()=>{burst(2,{f:600,q:3,dur:.18,vol:.18,rev:.4});tone(2,{f:330,f2:290,dur:.3,vol:.09,rev:.6})},9,16);
- rep(2,()=>tone(2,{f:700+Math.random()*900,f2:1800,dur:.06,vol:.02,pan:R(),rev:.3}),.25,.9);
+ rep(2,()=>tone(2,{f:700+Math.random()*900,f2:1800,dur:.06,vol:.012,pan:R(),rev:.3}),.4,1.3);
  rep(2,()=>{const f=1500+Math.random()*500,p=R()*.7;tone(2,{f,f2:f*1.6,dur:.35,vol:.035,pan:p,rev:.5,att:.05});setTimeout(()=>tone(2,{f:f*1.7,f2:f*1.5,dur:.3,vol:.03,pan:p,rev:.5}),400)},6,14);
  /* 3 Merzouga: desert wind, fire, night insects, plucked strings */
  {const f=F("bandpass",600,3);L(f.frequency,.05,250);const w=G(.09);L(w.gain,.09,.05);bed(3,N(),f,w);bed(3,N(bb),F("lowpass",180),G(.1));const o=ctx.createOscillator();o.frequency.value=4300;const g=G(.004);L(g.gain,26,.004);o.connect(g);g.connect(AU.w[3]);o.start()}
@@ -276,6 +286,39 @@ function toggleSound(){audioInit();AU.on=!AU.on;if(AU.m)AU.m.gain.setTargetAtTim
 sbIcon();(()=>{const h=ico("Rotate3d");gb.innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):"⟳"})();$("#sbtn").onclick=toggleSound;
 ["pointerdown","keydown","touchend","click"].forEach(e=>addEventListener(e,audioInit));
 document.addEventListener("visibilitychange",()=>{if(AU.ctx){document.hidden?AU.ctx.suspend():AU.on&&AU.ctx.resume()}});
+
+/* ---------- Real room (camera passthrough) and cardboard VR ---------- */
+const AR={on:false,stream:null},VR={on:false};
+function setIcon(id,name,fb){const h=ico(name);$(id).innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):fb}
+setIcon("#arbtn","Camera","▣");setIcon("#vrbtn","Glasses","◎");
+async function setAR(on){
+ if(on){
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});AR.stream=st;const v=$("#cam");v.srcObject=st;await v.play();AR.on=true}
+  catch(e){note("Camera unavailable. Allow camera access (the page must be served over HTTPS).");return}
+ }else{if(AR.stream)AR.stream.getTracks().forEach(t=>t.stop());AR.stream=null;AR.on=false;$("#cam").srcObject=null}
+ document.body.classList.toggle("ar",AR.on);$("#arbtn").classList.toggle("on",AR.on);
+ scene.background=AR.on?null:new THREE.Color("#1f1a15");renderer.setClearColor(AR.on?0x000000:0x1f1a15,AR.on?0:1)}
+$("#arbtn").onclick=()=>setAR(!AR.on);
+const rtE=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,stencilBuffer:true,depthBuffer:true}),dScene=new THREE.Scene(),dCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),eyeCam=new THREE.PerspectiveCamera(90,1,.05,300),eOff=new THREE.Vector3();
+dScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:rtE.texture}},depthTest:false,depthWrite:false,
+ vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+ fragmentShader:"uniform sampler2D t;varying vec2 v;void main(){vec2 c=v*2.-1.;float r=dot(c,c);vec2 u=c*(1.+.22*r+.24*r*r)*.5+.5;gl_FragColor=(u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec4(0.,0.,0.,1.):texture2D(t,u);}"})));
+function renderVR(){
+ const W=innerWidth,H=innerHeight,pr=renderer.getPixelRatio(),hw=Math.floor(W/2);
+ rtE.setSize(hw*pr,H*pr);eyeCam.aspect=hw/H;eyeCam.fov=80+12*sm(p);eyeCam.updateProjectionMatrix();cam.updateMatrixWorld();renderer.setScissorTest(true);
+ for(let k=0;k<2;k++){
+  eyeCam.quaternion.copy(cam.quaternion);eOff.set(k?.032:-.032,0,0).applyQuaternion(cam.quaternion);eyeCam.position.copy(cam.position).add(eOff);
+  renderer.setRenderTarget(rtE);renderer.render(scene,eyeCam);
+  renderer.setRenderTarget(null);renderer.setViewport(k*hw,0,hw,H);renderer.setScissor(k*hw,0,hw,H);renderer.render(dScene,dCam)}
+ renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
+async function setVR(on){
+ if(on&&!gOn&&gb.onclick)gb.onclick();
+ if(on&&AR.on)setAR(false);
+ VR.on=on;document.body.classList.toggle("vr",on);
+ try{if(on)await document.documentElement.requestFullscreen()}catch(e){}
+ try{if(on)await screen.orientation.lock("landscape")}catch(e){}
+ if(!on){try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation.unlock()}catch(e){}}}
+$("#vrbtn").onclick=()=>setVR(!VR.on);$("#vrx").onclick=()=>setVR(false);
 
 /* ---------- Boucle ---------- */
 function tick(now){
@@ -307,8 +350,8 @@ function tick(now){
   if(on&&c.poi.visible){c.pm.forEach(m=>m.opacity=.95*fade);
    c.sp.forEach(o=>{o.s.getWorldPosition(V);V.sub(cam.position).normalize();const g=o.t?1:sm((V.dot(F)-.78)/.17);o.s.material.opacity=o.t?fade*.9:fade*(.1+.9*g);if(o.t)o.s.scale.set(1.2*pk,.45*pk,1);else o.s.scale.set(2.5*pk*(.9+.1*g),pk*(.9+.1*g),1)})}
  });
- room.visible=p<.97;
+ room.visible=p<.97&&!AR.on;
  cam.fov=(cam.aspect<1?78:62)+(cam.aspect<1?16:17)*sm(p);cam.updateProjectionMatrix();
- audioTick();hud();renderer.render(scene,cam);requestAnimationFrame(tick)}
+ audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script></body></html>
