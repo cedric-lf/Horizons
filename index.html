@@ -33,7 +33,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
 @media (max-width:760px){#brand{display:none}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 </style></head><body>
 <div id="vg"></div><div id="brand" class="f g">Horizons</div>
-<div id="top" class="f g"><b>What I love to do</b></div>
+<div id="top" class="f g"><b>Activities</b></div>
 <button id="back" class="f g">← Step back</button>
 <button id="cta" class="f g"></button>
 <div id="hint" class="f g"></div>
@@ -163,9 +163,9 @@ layout(true);
 /* ---------- Contrôles ---------- */
 let act=-1,p=0,dir=0,mx=0,my=0,by=0,bp=0,cy=0,cp=0,tgt=-1,t=0,last=performance.now(),mode="",wheelT=0,gy=0,gp=0,g0=null,gOn=false;
 const cvn=renderer.domElement,rc=new THREE.Raycaster(),S=new THREE.Vector3(0,1.6,0),E=new THREE.Vector3(),V=new THREE.Vector3(),F=new THREE.Vector3();
-function go(i){if(act<0&&dir===0&&i>=0){act=i;dir=1;sfx("whoosh",1)}}
+function go(i){if(act<0&&dir===0&&i>=0){cards[i].f0=cy;act=i;dir=1;sfx("whoosh",1)}}
 let aligning=false;
-function back(){if(act<0||dir<0)return;if(p>=.58){const c=cards[act],u=wrap(cy+c.a);c.wd.g.children[0].rotation.y-=u;c.poi.rotation.y-=u;by-=u;cy-=u}dir=-1;sfx("whoosh",-1)}
+function back(){if(act<0||dir<0)return;if(p>=.58){const c=cards[act],u=wrap(cy+c.a);c.wd.g.children[0].rotation.y-=u;c.poi.rotation.y-=u;by-=u;cy-=u;c.f0=-c.a;by-=mx*(kk-.7);kk=.7}dir=-1;sfx("whoosh",-1)}
 let down=null;
 cvn.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,m:0};cvn.setPointerCapture(e.pointerId)});
 cvn.addEventListener("pointermove",e=>{
@@ -201,7 +201,7 @@ let got=false;function onOri(e){if(e.alpha==null)return;got=true;const o=(screen
  ge.set(e.beta*D2R,e.alpha*D2R,-e.gamma*D2R,"YXZ");gqd.setFromEuler(ge);gq.copy(gqd).multiply(gq1).multiply(gq0.setFromAxisAngle(gz,-o));
  ge.setFromQuaternion(gq,"YXZ");gyaw=ge.y;if(g0===null)g0=ge.y;gy=wrap(ge.y-g0);gp=ge.x}
 if("ontouchstart" in window&&window.DeviceOrientationEvent)$("#gyro").classList.add("show");
-const Hs=new THREE.Vector3();
+let kk=.7;const Hs=new THREE.Vector3(),P1=new THREE.Vector3(),P2=new THREE.Vector3();
 function ico(n){try{return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px">'+lucide.icons[n][2].map(([t,a])=>"<"+t+" "+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(" ")+"/>").join("")+"</svg>"}catch(e){return""}}
 function note(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(note.h);note.h=setTimeout(()=>t.classList.remove("on"),6000)}
 const gb=$("#gyro");
@@ -270,7 +270,7 @@ function audioInit(){
 }
 function audioTick(){
  if(!AU.ctx)return;const t=AU.ctx.currentTime;
- for(let i=0;i<5;i++){const v=i===4?0:act>=0?(i===act?.4+.6*sm(p):0):(i===tgt?.4:0);AU.lv[i]=v;AU.w[i].gain.setTargetAtTime(v*(i===4?.9:1),t,.2)}}
+ for(let i=0;i<5;i++){const v=i===4?0:act>=0?(i===act?.2+.8*sm(p):0):(i===tgt?.2:0);AU.lv[i]=v;AU.w[i].gain.setTargetAtTime(v*(i===4?.9:1),t,.2)}}
 function sbIcon(){const h=ico(AU.on?"Volume2":"VolumeX");$("#sbtn").innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):(AU.on?"♪":"×")}
 function toggleSound(){audioInit();AU.on=!AU.on;if(AU.m)AU.m.gain.setTargetAtTime(AU.on?.85:0,AU.ctx.currentTime,.08);if(AU.on&&AU.ctx)AU.ctx.resume();sbIcon()}
 sbIcon();(()=>{const h=ico("Rotate3d");gb.innerHTML=h?h.replace("margin-right:8px","margin:0").replace('width="18" height="18"','width="22" height="22"'):"⟳"})();$("#sbtn").onclick=toggleSound;
@@ -284,12 +284,11 @@ function tick(now){
  cards.forEach((c,i)=>{
   if(act<0)c.a+=(c.ta-c.a)*.06;
   c.lift=(c.lift||0)+((i===tgt&&act<0?1:0)-(c.lift||0))*.12;const r=R-.35*c.lift;c.g.position.set(Math.sin(c.a)*r,Math.sin(t*.9+i*1.7)*.03+.04*c.lift,-Math.cos(c.a)*r);c.g.rotation.y=-c.a});
- if(dir>0)by+=wrap(-cards[act].a-by)*.05;
- if(aligning||dir<0){const k0=.7+.6*sm(p),dy=wrap(-cards[act].a-gy+mx*k0-by),dp=-gp+my*.8-bp;by+=dy*.1;bp+=dp*.1;if(aligning&&Math.abs(dy)<.04&&Math.abs(dp)<.04){aligning=false;dir=-1;sfx("whoosh",-1)}}
- const k=.7+.6*sm(p),mo=down&&0;
+ 
+ kk+=((p>=.999?1.3:.7)-kk)*.04;const k=kk,mo=down&&0;
  const ty=by+gy-mx*k,tp=Math.max(-1.1,Math.min(1.1,bp+gp-my*.8));
  cy+=wrap(ty-cy)*.14;cp+=(tp-cp)*.14;if(Math.abs(wrap(cy-pcy))+Math.abs(cp-pcp)>.025)lastMove=performance.now();pcy=cy;pcp=cp;cam.rotation.set(cp,cy,0);
- Hs.set(-Math.sin(cy)*.9,1.6,.9*(1-Math.cos(cy)));if(act>=0){const c=cards[act];c.g.updateMatrixWorld(true);E.set(0,1.6,-1.5).applyMatrix4(c.g.matrixWorld);cam.position.lerpVectors(Hs,E,sm(p))}else cam.position.copy(Hs);
+ Hs.set(-Math.sin(cy)*.9,1.6,.9*(1-Math.cos(cy)));if(act>=0){const c=cards[act];c.g.updateMatrixWorld(true);E.set(0,1.6,-1.5).applyMatrix4(c.g.matrixWorld);const e=sm(p),u=1-e,dd=Hs.distanceTo(E),f0=c.f0||0;P1.set(-Math.sin(f0),0,-Math.cos(f0)).multiplyScalar(dd*.35).add(Hs);P2.set(-Math.sin(c.a),0,Math.cos(c.a)).multiplyScalar(dd*.35).add(E);cam.position.set(0,0,0).addScaledVector(Hs,u*u*u).addScaledVector(P1,3*u*u*e).addScaledVector(P2,3*u*e*e).addScaledVector(E,e*e*e)}else cam.position.copy(Hs);
  tgt=-1;if(act<0){let b=.32;cards.forEach((c,i)=>{const d=Math.abs(wrap(cy+c.a));if(d<b){b=d;tgt=i}})}
  if(tgt!==lastTgt){if(tgt>=0)sfx("tick");lastTgt=tgt;tgtSince=performance.now()}
  const look=Math.max(0,Math.min(1,(-cp-.5)/.35)),fade=sm((p-.82)/.18),pk=cam.aspect<1?2.1:(Math.min(innerWidth,innerHeight)<700?2.9:1.25);
