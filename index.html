@@ -76,19 +76,19 @@ function rrp(p,w,h,r){const x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.ab
 /* ---------- Données ---------- */
 const ACT=[["rando","Hiking"],["velo","Cycling"],["plongee","Diving"],["gastro","Food"],["detente","Relax"]];
 const D=[
-{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
+{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,sun:[497,329],fl:1,dust:{n:1400,col:[1,.93,.78],sz:.012,wind:[.05,.01,.03],a:.55},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
   {pt:[935,378],pan:[935,330],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
-{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
+{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,sun:[582,327],fl:1.1,dust:{n:1400,col:[1,.95,.85],sz:.011,wind:[.16,.01,.05],a:.5},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
  poi:[{p:[[250,478],[200,440],[135,408]],pan:[200,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
   {p:[[1600,590],[1560,500],[1535,440],[1512,392],[1550,372],[1590,360],[1635,346],[1690,335],[1740,320]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
   {pt:[1150,395],pan:[1150,340],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
-{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
+{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,sun:[1465,195],fl:.65,dust:{n:1800,col:[1,.9,.7],sz:.012,wind:[.02,-.015,.02],a:.6},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
  poi:[{p:[[1640,700],[1612,620],[1590,560],[1580,515],[1578,492],[1610,478],[1560,462],[1615,448],[1565,436],[1600,424]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
   {pt:[130,420],pan:[170,360],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
   {pt:[930,470],pan:[930,400],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
-{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
+{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,sun:[422,395],fl:1.2,dust:{n:2400,col:[1,.72,.45],sz:.009,wind:[.45,.02,.12],a:.55,low:1},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
  poi:[{pt:[210,378],pan:[210,335],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
   {p:[[1100,760],[1300,650],[1500,560],[1640,450],[1690,395]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
   {pt:[890,487],pan:[890,420],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
@@ -333,6 +333,63 @@ $("#dockbtn").onclick=()=>setDock(!$("#dock").classList.contains("open"));
 $("#dmenu").addEventListener("click",()=>{if($("#dock").classList.contains("open"))setDock(true)});
 cvn.addEventListener("pointerdown",()=>setDock(false));
 
+
+/* ---------- Light: sun flare and dust in the air ---------- */
+// Direction of a pano pixel, in the frame where the pano was built (x0 straight ahead, -z)
+const panoDir=(q,x0,W)=>{const az=(q[0]-x0)/W*2*PI,el=(.5-q[1]/(W/2))*PI;return new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el))};
+const srand=(()=>{let a=1234567;return()=>{a=(a*16807)%2147483647;return a/2147483647}})();
+function burstTex(){return cv(512,512,(g,w,h)=>{const m=256;g.globalCompositeOperation="lighter";
+ for(let i=0;i<90;i++){const a=srand()*PI*2,main=i<8,L=(main?.8+srand()*.2:.25+srand()*.55)*m,lw=main?2.6:.8+srand()*1.4;
+  const gr=g.createLinearGradient(m,m,m+Math.cos(a)*L,m+Math.sin(a)*L);gr.addColorStop(0,"rgba(255,240,210,"+(main?.55:.3)+")");gr.addColorStop(1,"rgba(255,200,140,0)");
+  g.strokeStyle=gr;g.lineWidth=lw;g.beginPath();g.moveTo(m,m);g.lineTo(m+Math.cos(a)*L,m+Math.sin(a)*L);g.stroke()}
+ const core=g.createRadialGradient(m,m,0,m,m,m*.35);core.addColorStop(0,"rgba(255,250,235,1)");core.addColorStop(.15,"rgba(255,230,190,.55)");core.addColorStop(1,"rgba(255,180,110,0)");g.fillStyle=core;g.fillRect(0,0,w,h);
+ const st=g.createLinearGradient(0,m,w,m);st.addColorStop(0,"rgba(255,190,130,0)");st.addColorStop(.5,"rgba(255,220,180,.35)");st.addColorStop(1,"rgba(255,190,130,0)");g.fillStyle=st;g.fillRect(0,m-2,w,4)})}
+function ghostTex(ring){return cv(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);
+ if(ring){gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.75,"rgba(255,255,255,.08)");gr.addColorStop(.9,"rgba(255,255,255,.5)");gr.addColorStop(1,"rgba(255,255,255,0)")}
+ else{gr.addColorStop(0,"rgba(255,255,255,.55)");gr.addColorStop(.7,"rgba(255,255,255,.3)");gr.addColorStop(1,"rgba(255,255,255,0)")}g.fillStyle=gr;g.fillRect(0,0,w,h)})}
+const BURST=burstTex(),RING=ghostTex(true),DISC=ghostTex(false);
+function sunFlare(size){
+ const grp=new THREE.Group(),mk=(map,col)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map,color:col,blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,opacity:0}));sp.renderOrder=95;grp.add(sp);return sp};
+ const burst=mk(BURST,0xffffff),ghosts=[[.55,.5,RING,0xffc89a],[1.35,.22,DISC,0x9fd0ff],[1.7,.38,RING,0xb8ffcf],[2.15,.14,DISC,0xffb08a],[2.6,.6,RING,0xffe0a0]].map(([k,s2,tx,c])=>({k,s:s2,sp:mk(tx,c)}));
+ const Dd=10,P=new THREE.Vector3(),Fw=new THREE.Vector3(),N=new THREE.Vector3();scene.add(grp);
+ return{update(cm,sun,amt){grp.visible=amt>.001;if(!grp.visible)return;
+  cm.getWorldPosition(P);cm.getWorldDirection(Fw);const front=Fw.dot(sun);N.copy(P).addScaledVector(sun,100).project(cm);
+  const edge=Math.max(Math.abs(N.x),Math.abs(N.y)),a=front>0?amt*(1-THREE.MathUtils.smoothstep(edge,.1,1.25)):0;
+  burst.position.copy(P).addScaledVector(sun,Dd);burst.scale.setScalar(Dd*.55*size*(.85+.25*a));burst.material.opacity=a*.9;burst.material.rotation=cy*.6;
+  const look=THREE.MathUtils.smoothstep(front,.6,.98);
+  ghosts.forEach(g=>{g.sp.position.set(N.x*(1-g.k),N.y*(1-g.k),.5).unproject(cm).sub(P).normalize().multiplyScalar(Dd).add(P);g.sp.scale.setScalar(Dd*g.s*.25*size);g.sp.material.opacity=a*look*.35})}}}
+// Dust motes: soft points drifting around the eye. They sit at 0.3–4 m, so they move against the far landscape (parallax) and glow when backlit by the sun.
+function dust(o,R0,H0,H1){
+ const n=o.n,pos=new Float32Array(n*3),rnd=new Float32Array(n*2);
+ for(let i=0;i<n;i++){const a=srand()*PI*2,r=.3+Math.pow(srand(),.8)*(R0-.3),yy=o.low?H0+Math.pow(srand(),2.2)*(H1-H0):H0+srand()*(H1-H0);pos.set([Math.cos(a)*r,yy,Math.sin(a)*r],i*3);rnd.set([srand(),srand()],i*2)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("rnd",new THREE.BufferAttribute(rnd,2));
+ const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uT:{value:0},uA:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uCol:{value:new THREE.Color(...o.col)},uSz:{value:o.sz},uH:{value:800},uWind:{value:new THREE.Vector3(...o.wind)},uBox:{value:new THREE.Vector3(R0*2,H1-H0,R0*2)},uC:{value:new THREE.Vector3(0,H0,0)}},
+  vertexShader:`uniform float uT,uSz,uH;uniform vec3 uSun,uWind,uBox,uC;attribute vec2 rnd;varying float vA;
+  void main(){vec3 p=position+uWind*uT*(.6+.8*rnd.x);
+   p+=vec3(sin(uT*(.31+.4*rnd.y)+rnd.x*40.),sin(uT*(.23+.3*rnd.x)+rnd.y*30.)*.6,cos(uT*(.27+.3*rnd.y)+rnd.x*20.))*(.05+.08*rnd.y);
+   vec3 q=p-uC+vec3(uBox.x,0.,uBox.z)*.5;p=mod(q,uBox)+uC-vec3(uBox.x,0.,uBox.z)*.5;
+   vec4 w=modelMatrix*vec4(p,1.);vec4 mv=viewMatrix*w;float d=-mv.z;
+   vec3 v=normalize(w.xyz-cameraPosition);float back=pow(max(dot(v,uSun),0.),6.);
+   float px=uSz*(.6+.9*rnd.y*rnd.y)*uH*projectionMatrix[1][1]*.5/max(d,.05);
+   vA=(.9+3.*back)*smoothstep(.25,.6,d)*min(1.,px/2.)*(.7+.3*sin(uT*(1.+rnd.x*2.)+rnd.y*50.))*(1.-smoothstep(3.,4.5,d));
+   gl_PointSize=max(px,2.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform vec3 uCol;uniform float uA;varying float vA;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;gl_FragColor=vec4(uCol*vA*uA*pow(1.-r,1.6),1.);}`});
+ const pts=new THREE.Points(geo,m);pts.frustumCulled=false;return pts}
+const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:1500,col:[1,.9,.75],sz:.011,wind:[.015,.008,.01],a:.55},3.6,.2,2.8);
+roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
+cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
+ c.dust=dust(d.dust,4.5,d.dust.low?.05:.3,d.dust.low?2.2:3.4);c.dust.renderOrder=90;c.dust.material.uniforms.uA.value=0;c.poi.add(c.dust)});
+const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
+function lightFX(dt){
+ const H=renderer.getDrawingBufferSize(new THREE.Vector2()).y,ru=roomDust.material.uniforms,lit=1-sm(p/.6);
+ ru.uT.value=t;ru.uH.value=H;ru.uA.value=.6*lit;roomDust.visible=lit>.01;
+ roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
+ cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
+  u.uT.value=t;u.uH.value=H;u.uA.value=c.d.dust.a*a;
+  c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
+  c.flare.update(cam,SW,a)})}
+
 /* ---------- Boucle ---------- */
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
@@ -365,6 +422,6 @@ function tick(now){
  });
  room.visible=p<.97&&!AR.on;
  cam.fov=(cam.aspect<1?78:62)+(cam.aspect<1?16:17)*sm(p);cam.updateProjectionMatrix();
- audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
+ lightFX(dt);audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script></body></html>

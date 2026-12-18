@@ -32,3 +32,7 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 
 - The virtual headset mode keeps your background choice: switch on the camera button first to see your real room in each eye, or leave it off to use the virtual living room.
 - Leaving a landscape by step is currently triggered by any steady step. To require a clearly *backward* step, set `EXIT_DIR` to `true` in `index.html`, then calibrate with `#debug` (see `BACK_SIGN` / `BACK_T`).
+
+## Light effects
+- Each landscape (and the living room) has a sun flare placed on the sun of its panorama, and fine dust drifting in the air around you. The dust sits between 0.3 and 4 m from your eyes, so it moves against the far landscape when you turn your head (stronger depth in the headset mode), and it glows when you look towards the sun.
+- Settings are in `index.html`: `sun` (sun position in pano pixels), `fl` (flare size) and `dust` (count, colour, size, wind) in each destination of `D`; the living-room values are on the `ROOM_SUN` line.
