@@ -36,5 +36,6 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 ## Light effects
 - Each landscape (and the living room) has a sun flare placed on the sun of its panorama.
 - Fine dust floats in the sunbeam between you and the sun (0.4 to 6 m away). It is almost invisible until you face the sun, then it lights up; being close to you, it moves against the far landscape when you turn your head (stronger depth in the headset mode).
+- Arashiyama has steam rising from the onsen (`steam`: pool left and right edge, water level and steam top in pano pixels).
 - Merzouga has an animated campfire in the middle of the camp: flames, a flickering glow on the sand and rising embers.
-- Settings are in `index.html`: `sun` (sun position in pano pixels), `fl` (flare size), `dust` (count, colour) and `fire` (fire base and top in pano pixels) in each destination of `D`; the living-room values are on the `ROOM_SUN` line.
+- Settings are in `index.html`: `sun` (sun position in pano pixels), `fl` (flare size), `dust` (count, colour, wind) and `fire` (fire base and top in pano pixels) in each destination of `D`; the living-room values are on the `ROOM_SUN` line.
