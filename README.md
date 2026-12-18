@@ -1,0 +1,34 @@
+# Horizons — spatial travel catalogue (prototype)
+
+A web prototype: floating windows in a living room, each one a portal into a 360° landscape.
+
+## Files
+- `index.html` — the whole prototype (three.js and Lucide are loaded from CDNs)
+- `assets/` — the 5 panoramas (2:1 equirectangular JPEGs). Replace a file with the same name to change a scene.
+
+## Publish on GitHub Pages
+1. Create a new GitHub repository (public).
+2. Upload `index.html` and the `assets` folder to the repository root (drag and drop in the web interface works for folders).
+3. Go to **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
+4. After a minute the site is live at `https://<your-username>.github.io/<repository-name>/`.
+
+## Testing the gyroscope
+- Open the HTTPS link on your phone (Safari on iPhone, Chrome on Android).
+- Tap the round gyroscope button (above the sound button) and choose **Allow** when iOS asks for motion access.
+- If you tapped "Don't allow" earlier: fully quit Safari, reopen the page and try again, or clear website data in Settings → Safari.
+- The round **+** button at the bottom right unfolds the four tool buttons (headset, camera, gyroscope, sound); they fold away again after a few seconds or when you tap the scene. Tap the gyroscope button again to recenter the view.
+- Once the gyroscope is on, the phone's accelerometer detects your steps:
+  - look steadily at a card and take **one step** forward: you enter its landscape;
+  - inside a landscape, hold your view steady and take **a step**: you leave (works in portrait and landscape).
+  Steps only count when the view is steady (not while you are turning the phone).
+- Tuning (constants near the top of the motion code in `index.html`): `STEP_T` = step sensitivity (default 2.4, higher = less sensitive); `BACK_T` = how clearly a step must be backwards to leave (default 0.5); if backward and forward steps seem swapped, change `BACK_SIGN` from 1 to -1.
+- To calibrate, open the page with `#debug` at the end of the address: the last detected step shows its strength and a forward/backward value (positive = backward).
+- Sound starts on the first tap. On iPhone, turn off silent mode.
+
+## Real room and virtual headset (buttons above the gyroscope button)
+- **Camera button**: hides the virtual living room and shows your real surroundings through the phone camera (the cards float over it). Needs camera access and HTTPS. Tap again to go back.
+- **Glasses button**: virtual headset mode for a Google Cardboard-type viewer. The screen is split in two (one image per eye, with lens correction) and the interface is hidden. Put the phone in landscape in the viewer. Gyroscope is switched on automatically. A tap on the screen (Cardboard button) enters the landscape you are looking at, or leaves the current one; stepping forward/back also works. The small "Exit VR" button at the bottom centre leaves the mode.
+- The lens correction is a generic one (constants in `renderVR` / the shader in `index.html`); it can be tuned for a specific viewer.
+
+- The virtual headset mode keeps your background choice: switch on the camera button first to see your real room in each eye, or leave it off to use the virtual living room.
+- Leaving a landscape by step is currently triggered by any steady step. To require a clearly *backward* step, set `EXIT_DIR` to `true` in `index.html`, then calibrate with `#debug` (see `BACK_SIGN` / `BACK_T`).
