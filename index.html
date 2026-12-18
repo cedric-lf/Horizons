@@ -76,22 +76,22 @@ function rrp(p,w,h,r){const x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.ab
 /* ---------- Données ---------- */
 const ACT=[["rando","Hiking"],["velo","Cycling"],["plongee","Diving"],["gastro","Food"],["detente","Relax"]];
 const D=[
-{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,sun:[497,329],fl:1,dust:{n:1400,col:[1,.93,.78],sz:.012,wind:[.05,.01,.03],a:.55},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
+{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,sun:[497,329],fl:1,dust:{n:520,col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
   {pt:[935,378],pan:[935,330],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
-{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,sun:[582,327],fl:1.1,dust:{n:1400,col:[1,.95,.85],sz:.011,wind:[.16,.01,.05],a:.5},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
+{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,sun:[582,327],fl:1.1,dust:{n:520,col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
  poi:[{p:[[250,478],[200,440],[135,408]],pan:[200,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
   {p:[[1600,590],[1560,500],[1535,440],[1512,392],[1550,372],[1590,360],[1635,346],[1690,335],[1740,320]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
   {pt:[1150,395],pan:[1150,340],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
-{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,sun:[1465,195],fl:.65,dust:{n:1800,col:[1,.9,.7],sz:.012,wind:[.02,-.015,.02],a:.6},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
+{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,sun:[1465,195],fl:.65,dust:{n:520,col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
  poi:[{p:[[1640,700],[1612,620],[1590,560],[1580,515],[1578,492],[1610,478],[1560,462],[1615,448],[1565,436],[1600,424]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
   {pt:[130,420],pan:[170,360],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
   {pt:[930,470],pan:[930,400],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
-{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,sun:[422,395],fl:1.2,dust:{n:2400,col:[1,.72,.45],sz:.009,wind:[.45,.02,.12],a:.55,low:1},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
+{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,sun:[422,395],fl:1.2,fire:[890,495,472],dust:{n:520,col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
  poi:[{pt:[210,378],pan:[210,335],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
   {p:[[1100,760],[1300,650],[1500,560],[1640,450],[1690,395]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
-  {pt:[890,487],pan:[890,420],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
+  {pt:[948,462],pan:[960,405],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
 ];
 
 /* ---------- Salon et mondes (panoramas) ---------- */
@@ -358,35 +358,72 @@ function sunFlare(size){
   burst.position.copy(P).addScaledVector(sun,Dd);burst.scale.setScalar(Dd*.55*size*(.85+.25*a));burst.material.opacity=a*.9;burst.material.rotation=cy*.6;
   const look=THREE.MathUtils.smoothstep(front,.6,.98);
   ghosts.forEach(g=>{g.sp.position.set(N.x*(1-g.k),N.y*(1-g.k),.5).unproject(cm).sub(P).normalize().multiplyScalar(Dd).add(P);g.sp.scale.setScalar(Dd*g.s*.25*size);g.sp.material.opacity=a*look*.35})}}}
-// Dust motes: soft points drifting around the eye. They sit at 0.3–4 m, so they move against the far landscape (parallax) and glow when backlit by the sun.
-function dust(o,R0,H0,H1){
- const n=o.n,pos=new Float32Array(n*3),rnd=new Float32Array(n*2);
- for(let i=0;i<n;i++){const a=srand()*PI*2,r=.3+Math.pow(srand(),.8)*(R0-.3),yy=o.low?H0+Math.pow(srand(),2.2)*(H1-H0):H0+srand()*(H1-H0);pos.set([Math.cos(a)*r,yy,Math.sin(a)*r],i*3);rnd.set([srand(),srand()],i*2)}
+// Dust motes, as in the 3D version: tiny specks floating in the sunbeam between you and the sun (0.4–6 m away).
+// They are almost invisible until you face the sun, then they light up against it; their nearness gives parallax against the far landscape.
+const DOT=cv(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.35,"rgba(255,255,255,.55)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
+function dust(o,sun,eye,tMax){
+ const n=o.n,pos=new Float32Array(n*3),rnd=new Float32Array(n*2),U=new THREE.Vector3(),Vv=new THREE.Vector3(),q=new THREE.Vector3();
+ U.set(0,1,0).cross(sun).normalize();Vv.copy(sun).cross(U).normalize();
+ for(let i=0;i<n;){const tt=.4+Math.pow(srand(),1.4)*(tMax-.4),r=Math.sqrt(srand())*(.5+tt*.3),a=srand()*PI*2;
+  q.copy(eye).addScaledVector(sun,tt).addScaledVector(U,Math.cos(a)*r).addScaledVector(Vv,Math.sin(a)*r);if(q.y<.05)continue;
+  pos.set(q.toArray(),i*3);rnd.set([srand(),.004+srand()*.009],i*2);i++}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("rnd",new THREE.BufferAttribute(rnd,2));
  const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
-  uniforms:{uT:{value:0},uA:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uCol:{value:new THREE.Color(...o.col)},uSz:{value:o.sz},uH:{value:800},uWind:{value:new THREE.Vector3(...o.wind)},uBox:{value:new THREE.Vector3(R0*2,H1-H0,R0*2)},uC:{value:new THREE.Vector3(0,H0,0)}},
-  vertexShader:`uniform float uT,uSz,uH;uniform vec3 uSun,uWind,uBox,uC;attribute vec2 rnd;varying float vA;
-  void main(){vec3 p=position+uWind*uT*(.6+.8*rnd.x);
-   p+=vec3(sin(uT*(.31+.4*rnd.y)+rnd.x*40.),sin(uT*(.23+.3*rnd.x)+rnd.y*30.)*.6,cos(uT*(.27+.3*rnd.y)+rnd.x*20.))*(.05+.08*rnd.y);
-   vec3 q=p-uC+vec3(uBox.x,0.,uBox.z)*.5;p=mod(q,uBox)+uC-vec3(uBox.x,0.,uBox.z)*.5;
-   vec4 w=modelMatrix*vec4(p,1.);vec4 mv=viewMatrix*w;float d=-mv.z;
-   vec3 v=normalize(w.xyz-cameraPosition);float back=pow(max(dot(v,uSun),0.),6.);
-   float px=uSz*(.6+.9*rnd.y*rnd.y)*uH*projectionMatrix[1][1]*.5/max(d,.05);
-   vA=(.9+3.*back)*smoothstep(.25,.6,d)*min(1.,px/2.)*(.7+.3*sin(uT*(1.+rnd.x*2.)+rnd.y*50.))*(1.-smoothstep(3.,4.5,d));
-   gl_PointSize=max(px,2.);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform vec3 uCol;uniform float uA;varying float vA;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;gl_FragColor=vec4(uCol*vA*uA*pow(1.-r,1.6),1.);}`});
+  uniforms:{uT:{value:0},uA:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uCol:{value:new THREE.Color(...o.col)},uH:{value:800},uMap:{value:DOT}},
+  vertexShader:`uniform float uT,uH;uniform vec3 uSun;attribute vec2 rnd;varying float vA;
+  void main(){float s=rnd.x,t=uT;
+   vec3 p=position+vec3(sin(t*.13*(.6+s)+s*11.)*.35,sin(t*.09*(.5+s)+s*5.)*.25-mod(t*.01+s,1.)*.2,cos(t*.11*(.7+s)+s*7.)*.35);
+   vec4 w=modelMatrix*vec4(p,1.);vec4 mv=viewMatrix*w;float d=max(-mv.z,.05);
+   vec3 V=normalize(w.xyz-cameraPosition);float scat=.04+2.4*pow(max(dot(V,uSun),0.),4.);
+   float px=rnd.y*uH*projectionMatrix[1][1]*.5/d;
+   vA=scat*(.45+.55*sin(t*(.5+s)+s*30.))*min(1.,px)*smoothstep(.3,.6,d);
+   gl_PointSize=max(px,1.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform sampler2D uMap;uniform vec3 uCol;uniform float uA;varying float vA;void main(){gl_FragColor=vec4(uCol*texture2D(uMap,gl_PointCoord).a*vA*uA,1.);}`});
  const pts=new THREE.Points(geo,m);pts.frustumCulled=false;return pts}
-const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:1500,col:[1,.9,.75],sz:.011,wind:[.015,.008,.01],a:.55},3.6,.2,2.8);
+// Campfire (Merzouga): animated flames, a flickering glow on the sand and embers rising, placed over the fire of the panorama.
+function campfire(time,base,hgt){
+ const grp=new THREE.Group();grp.position.copy(base);
+ const fm=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time},
+  vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:`uniform float uT;varying vec2 vU;
+   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+   void main(){vec2 u=vU;float t=uT;
+    float f=n(vec2(u.x*6.,u.y*3.-t*2.2))*.6+n(vec2(u.x*13.,u.y*6.-t*3.7))*.4;
+    float shape=(1.-u.y)*(1.-pow(abs(u.x-.5)*2.,2.));
+    float fl=smoothstep(.25,.75,f*shape*1.6-u.y*.3);
+    vec3 c=mix(vec3(1.,.25,.03),vec3(1.,.78,.35),fl);
+    gl_FragColor=vec4(c*fl*1.6,1.);}`});
+ const flames=new THREE.Group();[[0,.75,1,0],[.12,.55,.8,1],[-.13,.5,.72,2]].forEach(([x,w,hh,k])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w*hgt,hh*hgt),fm);q.position.set(x*hgt,hh*hgt/2,-k*.01);q.renderOrder=91;flames.add(q)});grp.add(flames);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff7a2a,blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,opacity:.5}));glow.scale.set(hgt*4,hgt*2.2,1);glow.position.y=hgt*.25;glow.renderOrder=90;grp.add(glow);
+ const N=70,ep=new Float32Array(N*3),er=new Float32Array(N*2);for(let i=0;i<N;i++){ep.set([(srand()-.5)*.4*hgt,.2*hgt,(srand()-.5)*.4*hgt],i*3);er.set([srand(),.03+srand()*.04],i*2)}
+ const eg=new THREE.BufferGeometry();eg.setAttribute("position",new THREE.BufferAttribute(ep,3));eg.setAttribute("rnd",new THREE.BufferAttribute(er,2));
+ const em=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time,uH:{value:800},uK:{value:hgt},uMap:{value:DOT}},
+  vertexShader:`uniform float uT,uH,uK;attribute vec2 rnd;varying float vA;varying vec3 vC;
+   void main(){float s=rnd.x,life=fract(uT/3.2+s);
+    vec3 p=position+vec3(sin(life*5.+s*20.)*.5*life,life*2.2,cos(life*4.+s*13.)*.5*life)*uK;
+    vec4 mv=modelViewMatrix*vec4(p,1.);float d=max(-mv.z,.05);float px=rnd.y*uK*uH*projectionMatrix[1][1]*.5/d;
+    vA=smoothstep(0.,.08,life)*(1.-life)*min(1.,px);vC=mix(vec3(1.,.75,.3),vec3(1.,.25,.05),life);
+    gl_PointSize=max(px,1.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform sampler2D uMap;varying float vA;varying vec3 vC;void main(){gl_FragColor=vec4(vC*texture2D(uMap,gl_PointCoord).a*vA*1.5,1.);}`});
+ const embers=new THREE.Points(eg,em);embers.frustumCulled=false;embers.renderOrder=92;grp.add(embers);
+ const Pp=new THREE.Vector3();
+ return{object:grp,update(cm,H,tt){cm.getWorldPosition(Pp);grp.worldToLocal(Pp);flames.rotation.y=Math.atan2(Pp.x,Pp.z);em.uniforms.uH.value=H;
+  glow.material.opacity=.32+.12*Math.sin(tt*11.)+.08*Math.sin(tt*23.7+1.3)}}}
+const FT={value:0},EYE=new THREE.Vector3(0,1.6,0);
+const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6]},ROOM_SUN,EYE,3.6);
 roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
 cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
- c.dust=dust(d.dust,4.5,d.dust.low?.05:.3,d.dust.low?2.2:3.4);c.dust.renderOrder=90;c.dust.material.uniforms.uA.value=0;c.poi.add(c.dust)});
+ c.dust=dust(d.dust,c.sun,EYE,6);c.dust.renderOrder=90;c.poi.add(c.dust);
+ if(d.fire){const Dd=25,base=panoDir([d.fire[0],d.fire[1]],d.x0,d.W).multiplyScalar(Dd).add(EYE),top=panoDir([d.fire[0],d.fire[2]],d.x0,d.W).multiplyScalar(Dd).add(EYE);
+  c.fire=campfire(FT,base,(top.y-base.y)*1.25);c.poi.add(c.fire.object)}});
 const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
 function lightFX(dt){
  const H=renderer.getDrawingBufferSize(new THREE.Vector2()).y,ru=roomDust.material.uniforms,lit=1-sm(p/.6);
- ru.uT.value=t;ru.uH.value=H;ru.uA.value=.6*lit;roomDust.visible=lit>.01;
+ FT.value=t;ru.uT.value=t;ru.uH.value=H;ru.uA.value=.9*lit;roomDust.visible=lit>.01;
  roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
  cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
-  u.uT.value=t;u.uH.value=H;u.uA.value=c.d.dust.a*a;
+  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
   c.flare.update(cam,SW,a)})}
 
