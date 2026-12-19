@@ -44,14 +44,19 @@ body.ar{background:transparent!important}
 body.vr #vrx{display:block}
 body.vr .f,body.vr #vg{display:none!important}
 #gyro{right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;place-items:center;font-size:20px}
+#wzbar{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;padding:8px;opacity:0;pointer-events:none}
+#wzbar.on{opacity:1;pointer-events:auto}
+#wzbar button{font:inherit;font-size:16px;font-weight:600;padding:13px 26px;border-radius:99px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;white-space:nowrap}
+#wzbar button.pri{background:#fff;color:#1b1f27;border-color:#fff;text-shadow:none}
 #sbtn{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
-@media (max-width:760px){#brand{display:none}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px){#brand{display:none}#wzbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video><div id="vg"></div><div id="brand" class="f g">Horizons</div>
 <div id="top" class="f g"><b>Activities</b></div>
 <button id="back" class="f g">← Step back</button>
 <button id="cta" class="f g"></button>
 <div id="hint" class="f g"></div>
+<div id="wzbar" class="f g"><button id="wzb2"></button><button id="wzb1" class="pri"></button></div>
 <div id="dock" class="f"><div id="dmenu"><button id="vrbtn" class="g" style="--i:3" aria-label="Virtual headset mode" title="Virtual headset mode"></button><button id="arbtn" class="g" style="--i:2" aria-label="Show my real room" title="Show my real room"></button><button id="gyro" class="g" style="--i:1" aria-label="Enable gyroscope" title="Enable gyroscope"></button><button id="sbtn" class="g" style="--i:0" aria-label="Sound on/off"></button></div><button id="dockbtn" class="g" aria-label="Menu" title="Menu"></button></div>
 <button id="vrx" class="g">Exit VR</button>
 <div id="toast" class="f g">Next step: dates and travellers (mock-up)</div>
@@ -151,9 +156,9 @@ const cards=D.map((d,i)=>{
  buildPoi(c);return c});
 function drawLabel(c,pct){const x=c.lc.getContext("2d"),w=600,h=200;x.clearRect(0,0,w,h);
  x.fillStyle="rgba(14,18,26,.8)";x.beginPath();x.roundRect(4,4,w-8,h-8,70);x.fill();x.strokeStyle="rgba(255,255,255,.4)";x.lineWidth=3;x.stroke();
- x.fillStyle="#fff";let nf=52;x.font="700 52px -apple-system,Segoe UI,sans-serif";while(pct!=null&&x.measureText(c.d.n).width>300&&nf>34){nf-=2;x.font="700 "+nf+"px -apple-system,Segoe UI,sans-serif"}x.fillText(c.d.n,50,92);
+ x.fillStyle="#fff";let nf=52;x.font="700 52px -apple-system,Segoe UI,sans-serif";while(pct!=null&&x.measureText(c.d.n).width>360&&nf>34){nf-=2;x.font="700 "+nf+"px -apple-system,Segoe UI,sans-serif"}x.fillText(c.d.n,50,92);
  x.fillStyle="rgba(255,255,255,.85)";x.font="500 32px -apple-system,Segoe UI,sans-serif";x.fillText(c.d.c+" · from €"+c.d.pr,50,145);
- if(pct!=null){x.font="700 30px -apple-system,Segoe UI,sans-serif";const tx=pct+"% match",tw=x.measureText(tx).width+44;x.fillStyle="#fff";x.beginPath();x.roundRect(w-40-tw,56,tw,60,30);x.fill();x.fillStyle="#1b1f27";x.textAlign="center";x.fillText(tx,w-40-tw/2,97);x.textAlign="left"}
+ if(pct!=null){x.font="700 34px -apple-system,Segoe UI,sans-serif";const tx=pct+"%",tw=x.measureText(tx).width+48;x.fillStyle=pct>=75?"#7dffb4":pct>=55?"#ffd166":"#ffa45c";x.beginPath();x.roundRect(w-40-tw,56,tw,60,30);x.fill();x.fillStyle="#1b1f27";x.textAlign="center";x.fillText(tx,w-40-tw/2,97);x.textAlign="left"}
  c.lt.needsUpdate=true}
 function buildPoi(c){
  const d=c.d,eye=new THREE.Vector3(0,1.6,0);
@@ -542,7 +547,7 @@ function wzAdd(mesh,a,y,o={}){const R0=WZ.R;mesh.position.set(Math.sin(a)*R0,y,-
  const it=Object.assign({m:mesh,a,y,app:0,hv:0,delay:o.delay||0,mats:[mesh.material]},o);WZ.items.push(it);return it}
 function wzBuild(step){
  // old items fade out, new ones come in
- WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.hov=null;WZ.step=step;WZ.t0=t;
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.hov=null;WZ.step=step;WZ.t0=t;setTimeout(wzBar);
  const port=cam.aspect<1;WZ.R=port?3.6:3.3;
  if(step===0){
   const ic=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),wzMat(iconTex("Compass","#ffffff",256)));wzAdd(ic,0,2.42,{float:1,ro:46,delay:0});
@@ -565,6 +570,9 @@ function wzBuild(step){
  const bw=.78,bh=.21,bd=(bw/2+.06)/WZ.R;
  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton("← Back",false))),-bd,bot-.26,{btn:"back",delay:.3});
  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton(step===1?"Continue →":"Show landscapes →",true))),bd,bot-.26,{btn:"next",delay:.35})}
+function wzBar(){const b=$("#wzbar"),on=WZ.on&&WZ.step>=0;b.classList.toggle("on",on);if(!on)return;
+ const L=WZ.step===0?["Explore directly","Start"]:WZ.step===1?["← Back","Continue →"]:["← Back","Show landscapes →"];$("#wzb2").textContent=L[0];$("#wzb1").textContent=L[1]}
+$("#wzb1").onclick=()=>WZ.click({btn:WZ.step===0?"start":"next"});$("#wzb2").onclick=()=>WZ.click({btn:WZ.step===0?"skip":"back"});
 WZ.open=function(step){if(WZ.on&&WZ.step===step)return;if(act>=0)return;
  if(!WZ.on){WZ.act=new Set(sel);WZ.env=new Set(envSel);WZ.grp.rotation.y=cy;WZ.reveal=-1}
  WZ.on=true;sfx("whoosh",1);wzBuild(step)};
@@ -572,14 +580,17 @@ WZ.finish=function(skip){
  if(skip){sel.clear();envSel.clear()}else{sel.clear();WZ.act.forEach(k=>sel.add(k));envSel.clear();WZ.env.forEach(k=>envSel.add(k))}
  // landscape cards open around you, the best matches in front of you
  slotOff=cy;syncChips();savePrefs();layout(true);
- WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.on=false;WZ.step=-1;WZ.reveal=t+.35;sfx("whoosh",-1)};
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.on=false;WZ.step=-1;WZ.reveal=t+.35;wzBar();sfx("whoosh",-1)};
 WZ.click=function(it){if(!it)return;sfx("tick");
  if(it.choice){it.set.has(it.k)?it.set.delete(it.k):it.set.add(it.k);it.pop=t;drawChoice(it);return}
  if(it.btn==="start")wzBuild(1);else if(it.btn==="skip")WZ.finish(true);
  else if(it.btn==="back")wzBuild(WZ.step-1);else if(it.btn==="next"){if(WZ.step===1)wzBuild(2);else WZ.finish(false)}};
-WZ.pick=function(nx,ny){wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);const hit=wzRay.intersectObjects(WZ.items.filter(i=>(i.choice||i.btn)&&i.app>.6).map(i=>i.m),false)[0];return hit?WZ.items.find(i=>i.m===hit.object):null};
+WZ.pick=function(nx,ny){wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);const hit=wzRay.intersectObjects(WZ.items.filter(i=>(i.choice||(i.btn&&VR.on))&&i.app>.6).map(i=>i.m),false)[0];return hit?WZ.items.find(i=>i.m===hit.object):null};
 cvn.addEventListener("pointermove",e=>{if(WZ.on&&e.pointerType==="mouse")WZ.mouse=[e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1]});
-function wzTick(){
+const warm={rt:new THREE.WebGLRenderTarget(4,4),sc:new THREE.Scene(),cam:new THREE.OrthographicCamera(-1,1,1,-1,0,2),done:new Set()},wq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false}));wq.position.z=-1;warm.sc.add(wq);
+function warmTick(){if(warm.done.size>=cards.length)return;for(const c of cards){const tx=c.wd.M[0].map,im=tx.image;if(warm.done.has(c)||!im||!im.complete||!im.naturalWidth)continue;
+ wq.material.map=tx;wq.material.needsUpdate=true;const o=renderer.getRenderTarget();renderer.setRenderTarget(warm.rt);renderer.render(warm.sc,warm.cam);renderer.setRenderTarget(o);warm.done.add(c);break}}
+function wzTick(){warmTick();
  if(WZ.on){const h=WZ.mouse&&!VR.on&&!gOn?WZ.pick(...WZ.mouse):WZ.pick(0,0);if(h!==WZ.hov){if(h)sfx("tick");WZ.hov=h}}
  const upd=(it,gone)=>{
   const a0=gone?1-sm((t-it.out)/.35):sm((t-WZ.t0-it.delay)/.45);it.app=a0;
@@ -589,6 +600,7 @@ function wzTick(){
   const r=WZ.R-lift,y=it.y-(1-a0)*.12;it.m.position.set(Math.sin(it.a)*r,y,-Math.cos(it.a)*r);it.m.scale.setScalar(sc);
   it.mats.forEach(m=>m.opacity=a0);
   if(it.float)it.m.position.y+=Math.sin(t*1.4)*.03;
+  if(it.btn){it.m.visible=VR.on;it.m.renderOrder=50}
   if(it.ico){const f=Math.sin(t*1.3+it.a*9)*.012+.02*it.sl,ri=r-.08-.06*it.hv;it.ico.position.set(Math.sin(it.a)*ri,y+.06+f,-Math.cos(it.a)*ri);it.ico.rotation.set(0,-it.a+Math.sin(t*.9+it.y*5)*.12,Math.sin(t*.7+it.a*7)*.05);it.ico.scale.setScalar(sc*(1+.12*it.hv+.1*(on?1:0)+.25*pop*Math.sin(pop*PI)))}};
  WZ.items.forEach(it=>upd(it,false));
  WZ.old=WZ.old.filter(it=>{upd(it,true);if(t-it.out>.4){WZ.grp.remove(it.m);if(it.ico)WZ.grp.remove(it.ico);it.mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()});it.m.geometry.dispose();return false}return true})}
