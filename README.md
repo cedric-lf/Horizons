@@ -42,3 +42,9 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 - Merzouga has an animated campfire in the middle of the camp (flames, a flickering glow on the sand, rising embers) and a starry sky: stars twinkle where the sky of the panorama is dark (`stars`), and a shooting star crosses it every 6 to 16 s, sometimes two in a row.
 - The fireplace of the living room has animated flames (`RF` line: flame centre x, base y and top y in pano pixels).
 - Settings are in `index.html`: `sun` (sun position in pano pixels), `fl` (flare size), `dust` (count, colour, wind) and `fire` (fire base and top in pano pixels) in each destination of `D`; the living-room values are on the `ROOM_SUN` line.
+
+## Wizard
+- On the first visit, a short wizard floats in the living room as glass cards: a welcome screen, then **activities** (step 1 of 2) and **landscapes** (step 2 of 2). Several cards can be selected in each step; “Explore directly” skips it.
+- The landscapes are then sorted by match (activities 55 %, landscape types 45 %) and show a “xx% match” badge; the best matches open in front of you. The chosen activities are pre-selected in the top bar.
+- Choices are remembered on the device; “↺ Preferences” in the top bar opens the wizard again. Add `?wizard` to the address to always start with it.
+- Settings in `index.html`: `OPT_ACT` and `OPT_ENV` (key, label, short label, Lucide icon, colour), and `s` (activities) and `e` (landscape types) affinities in each destination of `D`.

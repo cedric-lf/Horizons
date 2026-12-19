@@ -74,21 +74,23 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function rrp(p,w,h,r){const x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.absarc(x+w-r,y+r,r,-PI/2,0);p.lineTo(x+w,y+h-r);p.absarc(x+w-r,y+h-r,r,0,PI/2);p.lineTo(x+r,y+h);p.absarc(x+r,y+h-r,r,PI/2,PI);p.lineTo(x,y+r);p.absarc(x+r,y+r,r,PI,PI*1.5);return p}
 
 /* ---------- Données ---------- */
-const ACT=[["rando","Hiking"],["velo","Cycling"],["plongee","Diving"],["gastro","Food"],["detente","Relax"]];
+const OPT_ACT=[["rando","Hiking","Hiking","Footprints","#7dffb4"],["velo","Cycling","Cycling","Bike","#ffd166"],["plongee","Diving & snorkelling","Diving","Fish","#6fd3ff"],["gastro","Food & wine","Food","UtensilsCrossed","#ff9fb1"],["detente","Wellness & relaxing","Wellness","Flower2","#c9a7ff"],["culture","Culture & heritage","Culture","Landmark","#ffb37d"],["ride","Animal rides","Rides","PawPrint","#e8c39e"],["stars","Nights under the stars","Stars","MoonStar","#a9b8ff"],["photo","Photography","Photo","Camera","#9ff0e4"]];
+const OPT_ENV=[["montagne","Mountains","","MountainSnow","#b9d4ff"],["mer","Sea & beaches","","TreePalm","#6fd3ff"],["desert","Deserts","","Sun","#ffc46b"],["foret","Forests & gardens","","Trees","#7dffb4"],["lacs","Lakes & rivers","","Sailboat","#8fe0ff"],["village","Villages","","House","#ffb3a7"]];
+const ACT=OPT_ACT.map(o=>[o[0],o[2]]);
 const D=[
-{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,chimneys:[[937,371],[959.5,366.5]],birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
+{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,chimneys:[[937,371],[959.5,366.5]],birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0,culture:.3,ride:.2,stars:.75,photo:.95},e:{montagne:1,mer:0,desert:0,foret:.6,lacs:.9,village:.35},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
   {pt:[955,396],pan:[955,290],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
-{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,birds:{col:0x5e554d,list:[[420,300,45,6,.8],[500,285,55,8,.9],[640,295,40,5,.7],[760,280,60,9,1],[300,290,50,7,.85],[860,300,38,4,.7]],flap:.75,gull:1},sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
+{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,birds:{col:0x5e554d,list:[[420,300,45,6,.8],[500,285,55,8,.9],[640,295,40,5,.7],[760,280,60,9,1],[300,290,50,7,.85],[860,300,38,4,.7]],flap:.75,gull:1},sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5,culture:.5,ride:.1,stars:.35,photo:.85},e:{montagne:0,mer:1,desert:.1,foret:.15,lacs:.1,village:.8},
  poi:[{p:[[250,478],[200,440],[135,408]],pan:[250,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
   {p:[[1565,609],[1561,542],[1565,489],[1572,445],[1557,403],[1538,377],[1531,368],[1560,352],[1600,345],[1650,338],[1700,335],[1745,330]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
   {pt:[1150,395],pan:[1150,300],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
-{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,steam:[925,1170,505,430],sun:[1490,190],fl:.65,dust:{n:520,wind:[.02,-.015,.02],col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
+{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,steam:[925,1170,505,430],sun:[1490,190],fl:.65,dust:{n:520,wind:[.02,-.015,.02],col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0,culture:.95,ride:.35,stars:.2,photo:.9},e:{montagne:.5,mer:0,desert:0,foret:1,lacs:.7,village:.6},
  poi:[{p:[[1640,700],[1633,640],[1629,580],[1630,530],[1630,495],[1626,475],[1622,462]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
   {pt:[198,418],pan:[198,352],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
   {pt:[1050,500],pan:[1050,360],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
-{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[434,401],fl:1.2,fire:[911,493,473],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
+{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[434,401],fl:1.2,fire:[911,493,473],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0,culture:.6,ride:.95,stars:1,photo:.9},e:{montagne:0,mer:0,desert:1,foret:0,lacs:0,village:.25},
  poi:[{pt:[210,390],pan:[210,305],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
   {p:[[40,570],[30,540],[26,516],[1767,497],[1744,475],[1730,437],[1726,415],[1711,391]],pan:[1690,345],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
   {pt:[965,458],pan:[975,375],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
@@ -149,9 +151,9 @@ const cards=D.map((d,i)=>{
  buildPoi(c);return c});
 function drawLabel(c,pct){const x=c.lc.getContext("2d"),w=600,h=200;x.clearRect(0,0,w,h);
  x.fillStyle="rgba(14,18,26,.8)";x.beginPath();x.roundRect(4,4,w-8,h-8,70);x.fill();x.strokeStyle="rgba(255,255,255,.4)";x.lineWidth=3;x.stroke();
- x.fillStyle="#fff";x.font="700 52px -apple-system,Segoe UI,sans-serif";x.fillText(c.d.n,50,92);
+ x.fillStyle="#fff";let nf=52;x.font="700 52px -apple-system,Segoe UI,sans-serif";while(pct!=null&&x.measureText(c.d.n).width>300&&nf>34){nf-=2;x.font="700 "+nf+"px -apple-system,Segoe UI,sans-serif"}x.fillText(c.d.n,50,92);
  x.fillStyle="rgba(255,255,255,.85)";x.font="500 32px -apple-system,Segoe UI,sans-serif";x.fillText(c.d.c+" · from €"+c.d.pr,50,145);
- if(pct!=null){x.fillStyle="#7dffb4";x.beginPath();x.roundRect(w-190,52,140,64,32);x.fill();x.fillStyle="#12351f";x.font="700 34px -apple-system,Segoe UI,sans-serif";x.textAlign="center";x.fillText(pct+" %",w-120,96);x.textAlign="left"}
+ if(pct!=null){x.font="700 30px -apple-system,Segoe UI,sans-serif";const tx=pct+"% match",tw=x.measureText(tx).width+44;x.fillStyle="#7dffb4";x.beginPath();x.roundRect(w-40-tw,56,tw,60,30);x.fill();x.fillStyle="#12351f";x.textAlign="center";x.fillText(tx,w-40-tw/2,97);x.textAlign="left"}
  c.lt.needsUpdate=true}
 function buildPoi(c){
  const d=c.d,eye=new THREE.Vector3(0,1.6,0);
@@ -166,13 +168,19 @@ function buildPoi(c){
   const sp=panel(o);sp.position.copy(dirOf(o.pan,6.5));c.poi.add(sp);c.sp.push({s:sp,t:0})})}
 
 /* ---------- Activités et tri ---------- */
-const sel=new Set();
+const sel=new Set(),envSel=new Set();let slotOff=0;
+// Match score: activities count for 55 %, landscape types for 45 % (or 100 % when only one of the two is chosen)
+function score(d){const av=(set,m)=>{let v=0;set.forEach(k=>v+=m[k]||0);return v/set.size};
+ const a=sel.size?av(sel,d.s):null,e=envSel.size?av(envSel,d.e):null;return a==null&&e==null?null:a==null?e:e==null?a:.55*a+.45*e}
 function layout(snap){
- const sc=cards.map(c=>{let v=.5;if(sel.size){v=0;sel.forEach(k=>v+=c.d.s[k]);v/=sel.size}return v});
- const rank=cards.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]);
- rank.forEach((ci,r)=>{cards[ci].ta=SLOT[ORDER[r]];if(snap)cards[ci].a=cards[ci].ta});
- cards.forEach((c,i)=>drawLabel(c,sel.size?Math.round(sc[i]*100):null))}
-ACT.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle("on");layout()};$("#top").appendChild(b)});
+ const sc=cards.map(c=>score(c.d));
+ const rank=cards.map((_,i)=>i).sort((a,b)=>(sc[b]??.5)-(sc[a]??.5));
+ rank.forEach((ci,r)=>{cards[ci].ta=SLOT[ORDER[r]]-slotOff;cards[ci].rank=r;if(snap)cards[ci].a=cards[ci].ta});
+ cards.forEach((c,i)=>drawLabel(c,sc[i]==null?null:Math.round(sc[i]*100)))}
+ACT.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.dataset.k=k;b.textContent=l;b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle("on");savePrefs();layout()};$("#top").appendChild(b)});
+{const b=document.createElement("button");b.className="chip";b.id="prefs";b.innerHTML="↺ Preferences";b.title="Choose your activities and landscapes again";b.onclick=()=>WZ.open(1);$("#top").appendChild(b)}
+function syncChips(){document.querySelectorAll("#top .chip[data-k]").forEach(b=>b.classList.toggle("on",sel.has(b.dataset.k)))}
+function savePrefs(){try{localStorage.setItem("horizons.prefs",JSON.stringify({act:[...sel],env:[...envSel]}))}catch(e){}}
 layout(true);
 
 /* ---------- Contrôles ---------- */
@@ -187,16 +195,18 @@ cvn.addEventListener("pointermove",e=>{
  if(e.pointerType==="mouse"){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}
  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;down.m+=Math.abs(dx)+Math.abs(dy);down.x=e.clientX;down.y=e.clientY;by+=dx*.005;bp=Math.max(-1.2,Math.min(1.2,bp+dy*.004))}});
 cvn.addEventListener("pointerup",e=>{
+ if(WZ.on){if(down&&down.m<6)WZ.click(VR.on?WZ.pick(0,0):WZ.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1));down=null;return}
  if(VR.on){if(down&&down.m<6){if(act<0)go(tgt);else if(p>.95)back()}down=null;return}
  if(down&&down.m<6){cam.updateMatrixWorld();rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   if(act<0){const h=rc.intersectObjects(cards.flatMap(c=>[c.win,...c.fp.children]),false)[0];if(h){const j=h.object.userData.i;if(h.object===cards[j].win||j===tgt)go(j)}}
   else if(p>.95&&!aligning){if(rc.intersectObjects(cards[act].bk.children,false)[0])back()}}
  down=null});
 addEventListener("keydown",e=>{
+ if(WZ.on){if(e.key==="Enter"&&WZ.hov)WZ.click(WZ.hov);return}
  if(["ArrowUp","Enter"," "].includes(e.key)){e.preventDefault();act<0?go(tgt):0}
  else if(["ArrowDown","Escape"].includes(e.key))back();
  else if(e.key==="ArrowLeft")by+=.2;else if(e.key==="ArrowRight")by-=.2});
-addEventListener("wheel",e=>{const n=performance.now();if(n-wheelT<900||Math.abs(e.deltaY)<6)return;wheelT=n;e.deltaY<0?go(tgt):back()},{passive:true});
+addEventListener("wheel",e=>{if(WZ.on)return;const n=performance.now();if(n-wheelT<900||Math.abs(e.deltaY)<6)return;wheelT=n;e.deltaY<0?go(tgt):back()},{passive:true});
 $("#back").onclick=back;
 const gz=new THREE.Vector3(0,0,1),gq=new THREE.Quaternion(),gq0=new THREE.Quaternion(),gq1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),ge=new THREE.Euler(),D2R=PI/180;
 let tgtSince=0,lastStep=0,lastMove=0,pcy=0,pcp=0,gyaw=0,fbuf=[],mgx=0,mgy=0,mgz=0;
@@ -210,7 +220,7 @@ function onMotion(e){
 function stepDone(t0,a){
  const seg=fbuf.filter(q=>q[0]>t0-80&&q[0]<t0+130),s=seg.length?seg.reduce((x,q)=>x+q[1],0)/seg.length*BACK_SIGN:0,steady=performance.now()-lastMove>500;
  if(dbg)dbg.textContent="step a="+a.toFixed(1)+"  fwd="+s.toFixed(2)+(steady?"  steady":"  moving");
- if(!steady)return;
+ if(!steady||WZ.on)return;
  if(act<0&&dir===0&&tgt>=0&&t0-tgtSince>700)go(tgt);
  else if(act>=0&&p>=.999&&dir===0&&!aligning&&(!EXIT_DIR||s>BACK_T))back()}
 let got=false;function onOri(e){if(e.alpha==null)return;got=true;const o=(screen.orientation?screen.orientation.angle:window.orientation||0)*D2R;
@@ -233,9 +243,9 @@ gb.onclick=async()=>{
 $("#cta").onclick=()=>note("Next step: dates and travellers (mock-up)");
 
 function hud(){
- const m=act<0?"room":p>.9?"in":"mv";if(m===mode)return;mode=m;
- $("#top").classList.toggle("off",m!=="room");$("#brand").style.opacity=m==="room"?1:0;$("#back").classList.toggle("on",m!=="room");$("#cta").classList.toggle("on",m==="in");
- $("#hint").textContent={room:"",mv:"",in:""}[m];
+ const m=WZ.on?"wz":act<0?"room":p>.9?"in":"mv";if(m===mode)return;mode=m;
+ $("#top").classList.toggle("off",m!=="room");$("#brand").style.opacity=m==="room"||m==="wz"?1:0;$("#back").classList.toggle("on",m==="mv"||m==="in");$("#cta").classList.toggle("on",m==="in");
+ $("#hint").textContent={room:"",mv:"",in:"",wz:""}[m];
  if(m==="in"){const d=cards[act].d;$("#cta").innerHTML=ico("CalendarCheck")+"€"+d.pr;$("#cta").setAttribute("aria-label","Book "+d.n)}}
 
 /* ---------- Sound ---------- */
@@ -499,6 +509,90 @@ function lightFX(dt){
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
   c.flare.update(cam,SW,a)})}
 
+/* ---------- Wizard: welcome, activities, landscapes (glass cards floating in the living room) ---------- */
+// Lucide icon → white line drawing on a canvas (async, the texture updates once the SVG has loaded)
+function iconTex(name,col,px){const c=document.createElement("canvas");c.width=c.height=px;const x=c.getContext("2d"),T=new THREE.CanvasTexture(c);T.anisotropy=4;
+ try{const n=lucide.icons[name],k=n[0]==="svg"?n[2]:n,body=k.map(([t,a])=>"<"+t+" "+Object.entries(a).filter(([q])=>q!=="key").map(([q,v])=>q+'="'+v+'"').join(" ")+"/>").join("");
+  const svg=c2=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'" viewBox="-2 -2 28 28" fill="none" stroke="'+c2+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+  const im=new Image();im.onload=()=>{x.clearRect(0,0,px,px);x.shadowColor=col;x.shadowBlur=px/9;x.drawImage(im,0,0);x.drawImage(im,0,0);x.shadowBlur=0;x.drawImage(im,0,0);T.needsUpdate=true};
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg("#fff"))}catch(e){}
+ return T}
+const WZ={on:false,step:-1,act:new Set(),env:new Set(),grp:new THREE.Group(),items:[],old:[],hov:null,reveal:-2,fade:1,tf:1};
+WZ.grp.renderOrder=40;scene.add(WZ.grp);
+const wzRay=new THREE.Raycaster(),wzC=new THREE.Vector2();
+function wzMat(map,ro){return new THREE.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,opacity:0})}
+// card face: glass, coloured glow behind the icon, label, check circle
+function drawChoice(it){const x=it.cx,w=512,h=600,on=it.set.has(it.k),hv=it.hv>.5;x.clearRect(0,0,w,h);
+ x.save();x.beginPath();x.roundRect(8,8,w-16,h-16,58);x.clip();
+ x.fillStyle=on?"rgba(255,255,255,.26)":"rgba(16,20,30,"+(hv?.5:.6)+")";x.fillRect(0,0,w,h);
+ const gl=x.createLinearGradient(0,0,0,h*.5);gl.addColorStop(0,"rgba(255,255,255,.22)");gl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(0,0,w,h);
+ const rg=x.createRadialGradient(256,250,10,256,250,210);rg.addColorStop(0,it.col+(on?"aa":"66"));rg.addColorStop(1,it.col+"00");x.fillStyle=rg;x.fillRect(0,0,w,h);x.restore();
+ x.beginPath();x.roundRect(8,8,w-16,h-16,58);x.lineWidth=on?7:3;x.strokeStyle=on?"#fff":"rgba(255,255,255,"+(hv?.7:.38)+")";x.stroke();
+ x.fillStyle="#fff";x.textAlign="center";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=12;
+ const words=it.l.split(" ");let lines=[it.l];x.font="600 44px -apple-system,Segoe UI,sans-serif";
+ if(x.measureText(it.l).width>w-70){let best=1;for(let i=1;i<words.length;i++)if(Math.abs(x.measureText(words.slice(0,i).join(" ")).width-x.measureText(words.slice(i).join(" ")).width)<Math.abs(x.measureText(words.slice(0,best).join(" ")).width-x.measureText(words.slice(best).join(" ")).width))best=i;lines=[words.slice(0,best).join(" "),words.slice(best).join(" ")]}
+ lines.forEach((l,i)=>x.fillText(l,w/2,lines.length>1?492+i*52:518));x.shadowBlur=0;
+ x.beginPath();x.arc(w-66,66,26,0,PI*2);if(on){x.fillStyle="#fff";x.fill();x.strokeStyle="#1b1f27";x.lineWidth=6;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(w-78,66);x.lineTo(w-69,76);x.lineTo(w-53,56);x.stroke()}else{x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=3;x.stroke()}
+ it.tx.needsUpdate=true}
+function wzText(lines,wpx,hpx){return cv(wpx,hpx,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,70);x.fillStyle="rgba(16,20,30,.62)";x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.35)";x.stroke();x.textAlign="center";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=14;
+ lines.forEach(([txt,font,col,y])=>{x.fillStyle=col;let f=font;x.font=f;let sz=parseInt(f.match(/(\d+)px/)[1]);while(x.measureText(txt).width>w-110&&sz>20){sz-=2;x.font=f.replace(/\d+px/,sz+"px")}x.fillText(txt,w/2,y)})})}
+function wzButton(label,primary){return cv(560,150,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,(h-12)/2);x.fillStyle=primary?"#fff":"rgba(16,20,30,.6)";x.fill();x.lineWidth=3;x.strokeStyle=primary?"#fff":"rgba(255,255,255,.5)";x.stroke();
+ x.fillStyle=primary?"#1b1f27":"#fff";x.font="600 50px -apple-system,Segoe UI,sans-serif";x.textAlign="center";x.fillText(label,w/2,h/2+18)})}
+function wzAdd(mesh,a,y,o={}){const R0=WZ.R;mesh.position.set(Math.sin(a)*R0,y,-Math.cos(a)*R0);mesh.rotation.y=-a;mesh.renderOrder=o.ro||45;WZ.grp.add(mesh);
+ const it=Object.assign({m:mesh,a,y,app:0,hv:0,delay:o.delay||0,mats:[mesh.material]},o);WZ.items.push(it);return it}
+function wzBuild(step){
+ // old items fade out, new ones come in
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.hov=null;WZ.step=step;WZ.t0=t;
+ const port=cam.aspect<1;WZ.R=port?3.6:3.3;
+ if(step===0){
+  const ic=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),wzMat(iconTex("Compass","#ffd8a8",256)));wzAdd(ic,0,2.42,{float:1,ro:46,delay:0});
+  const tl=new THREE.Mesh(new THREE.PlaneGeometry(port?1.95:3.2,(port?1.95:3.2)*.3),wzMat(wzText([["Where would you like to wake up tomorrow?","700 76px -apple-system,Segoe UI,sans-serif","#fff",132],["Two quick questions and we sort the landscapes for you.","500 44px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.88)",218]],1600,300)));
+  wzAdd(tl,0,1.82,{delay:.1});
+  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(.9,.24),wzMat(wzButton("Start",true))),0,1.2,{btn:"start",delay:.25});
+  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(.9,.24),wzMat(wzButton("Explore directly",false))),0,.9,{btn:"skip",delay:.32});
+  return}
+ const opts=step===1?OPT_ACT:OPT_ENV,set=step===1?WZ.act:WZ.env,n=opts.length;
+ const C=port?3:(n>6?5:3),rows=Math.ceil(n/C),cw=.62,ch=.727,gp=.09,da=(cw+gp)/WZ.R,y0=1.42+((rows-1)/2)*(ch+gp);
+ opts.forEach(([k,l,,icon,col],i)=>{const r=Math.floor(i/C),inRow=Math.min(C,n-r*C),c=i-r*C,a=(c-(inRow-1)/2)*da,y=y0-r*(ch+gp);
+  const cvs=document.createElement("canvas");cvs.width=512;cvs.height=600;const tx=new THREE.CanvasTexture(cvs);tx.anisotropy=4;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(cw,ch),wzMat(tx));
+  const ico=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),wzMat(iconTex(icon,col,256)));
+  const it=wzAdd(face,a,y,{k,l,col,set,cx:cvs.getContext("2d"),tx,delay:.05+i*.05,choice:1});
+  ico.renderOrder=46;WZ.grp.add(ico);it.ico=ico;it.mats.push(ico.material);drawChoice(it)});
+ const top=y0+ch/2,bot=y0-(rows-1)*(ch+gp)-ch/2,gw=Math.min(C,n)*(cw+gp);
+ const q=step===1?["What do you feel like doing?","Pick as many as you like."]:["Which landscapes call you?","Mountains, sea, desert… pick as many as you like."];
+ wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(Math.min(3,gw+.4),Math.min(3,gw+.4)*.22),wzMat(wzText([["STEP "+step+" OF 2","600 36px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.7)",60],[q[0],"700 70px -apple-system,Segoe UI,sans-serif","#fff",150],[q[1],"500 40px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.85)",215]],1500,330))),0,top+.38,{delay:0});
+ const bw=.78,bh=.21,bd=(bw/2+.06)/WZ.R;
+ wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton("← Back",false))),-bd,bot-.26,{btn:"back",delay:.3});
+ wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton(step===1?"Continue →":"Show landscapes →",true))),bd,bot-.26,{btn:"next",delay:.35})}
+WZ.open=function(step){if(WZ.on&&WZ.step===step)return;if(act>=0)return;
+ if(!WZ.on){WZ.act=new Set(sel);WZ.env=new Set(envSel);WZ.grp.rotation.y=cy;WZ.reveal=-1}
+ WZ.on=true;sfx("whoosh",1);wzBuild(step)};
+WZ.finish=function(skip){
+ if(skip){sel.clear();envSel.clear()}else{sel.clear();WZ.act.forEach(k=>sel.add(k));envSel.clear();WZ.env.forEach(k=>envSel.add(k))}
+ // landscape cards open around you, the best matches in front of you
+ slotOff=cy;syncChips();savePrefs();layout(true);
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.on=false;WZ.step=-1;WZ.reveal=t+.35;sfx("whoosh",-1)};
+WZ.click=function(it){if(!it)return;sfx("tick");
+ if(it.choice){it.set.has(it.k)?it.set.delete(it.k):it.set.add(it.k);it.pop=t;drawChoice(it);return}
+ if(it.btn==="start")wzBuild(1);else if(it.btn==="skip")WZ.finish(true);
+ else if(it.btn==="back")wzBuild(WZ.step-1);else if(it.btn==="next"){if(WZ.step===1)wzBuild(2);else WZ.finish(false)}};
+WZ.pick=function(nx,ny){wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);const hit=wzRay.intersectObjects(WZ.items.filter(i=>(i.choice||i.btn)&&i.app>.6).map(i=>i.m),false)[0];return hit?WZ.items.find(i=>i.m===hit.object):null};
+cvn.addEventListener("pointermove",e=>{if(WZ.on&&e.pointerType==="mouse")WZ.mouse=[e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1]});
+function wzTick(){
+ if(WZ.on){const h=WZ.mouse&&!VR.on&&!gOn?WZ.pick(...WZ.mouse):WZ.pick(0,0);if(h!==WZ.hov){if(h)sfx("tick");WZ.hov=h}}
+ const upd=(it,gone)=>{
+  const a0=gone?1-sm((t-it.out)/.35):sm((t-WZ.t0-it.delay)/.45);it.app=a0;
+  const hv=!gone&&it===WZ.hov?1:0;const was=it.hv>.5;it.hv+=(hv-it.hv)*.2;if(it.choice&&was!==(it.hv>.5))drawChoice(it);
+  const on=it.choice&&it.set.has(it.k),pop=it.pop?Math.max(0,1-(t-it.pop)/.4):0;
+  const lift=.07*it.hv+(on?.05:0)+(1-a0)*-.25,sc=(1+.05*it.hv+.08*pop*Math.sin(pop*PI))*(.85+.15*a0);
+  const r=WZ.R-lift,y=it.y-(1-a0)*.12;it.m.position.set(Math.sin(it.a)*r,y,-Math.cos(it.a)*r);it.m.scale.setScalar(sc);
+  it.mats.forEach(m=>m.opacity=a0);
+  if(it.float)it.m.position.y+=Math.sin(t*1.4)*.03;
+  if(it.ico){const f=Math.sin(t*1.3+it.a*9)*.012+(on?.02:0),ri=r-.08-.06*it.hv;it.ico.position.set(Math.sin(it.a)*ri,y+.06+f,-Math.cos(it.a)*ri);it.ico.rotation.set(0,-it.a+Math.sin(t*.9+it.y*5)*.12,Math.sin(t*.7+it.a*7)*.05);it.ico.scale.setScalar(sc*(1+.12*it.hv+.1*(on?1:0)+.25*pop*Math.sin(pop*PI)))}};
+ WZ.items.forEach(it=>upd(it,false));
+ WZ.old=WZ.old.filter(it=>{upd(it,true);if(t-it.out>.4){WZ.grp.remove(it.m);if(it.ico)WZ.grp.remove(it.ico);it.mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()});it.m.geometry.dispose();return false}return true})}
+
 /* ---------- Boucle ---------- */
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
@@ -511,7 +605,7 @@ function tick(now){
  const ty=by+gy-mx*k,tp=Math.max(-1.1,Math.min(1.1,bp+gp-my*.8));
  cy+=wrap(ty-cy)*.14;cp+=(tp-cp)*.14;if(Math.abs(wrap(cy-pcy))+Math.abs(cp-pcp)>.025)lastMove=performance.now();pcy=cy;pcp=cp;cam.rotation.set(cp,cy,0);
  Hs.set(-Math.sin(cy)*.9,1.6,.9*(1-Math.cos(cy)));if(act>=0){const c=cards[act];c.g.updateMatrixWorld(true);E.set(0,1.6,-1.5).applyMatrix4(c.g.matrixWorld);const e=sm(p),u=1-e,dd=Hs.distanceTo(E),f0=c.f0||0;P1.set(-Math.sin(f0),0,-Math.cos(f0)).multiplyScalar(dd*.35).add(Hs);P2.set(-Math.sin(c.a),0,Math.cos(c.a)).multiplyScalar(dd*.35).add(E);cam.position.set(0,0,0).addScaledVector(Hs,u*u*u).addScaledVector(P1,3*u*u*e).addScaledVector(P2,3*u*e*e).addScaledVector(E,e*e*e)}else cam.position.copy(Hs);
- tgt=-1;if(act<0){let b=.32;cards.forEach((c,i)=>{const d=Math.abs(wrap(cy+c.a));if(d<b){b=d;tgt=i}})}
+ tgt=-1;if(act<0&&!WZ.on&&WZ.reveal<-1.5){let b=.32;cards.forEach((c,i)=>{const d=Math.abs(wrap(cy+c.a));if(d<b){b=d;tgt=i}})}
  if(tgt!==lastTgt){if(tgt>=0)sfx("tick");lastTgt=tgt;tgtSince=performance.now()}
  const look=Math.max(0,Math.min(1,(-cp-.5)/.35)),fade=sm((p-.82)/.18),pk=cam.aspect<1?2.1:(Math.min(innerWidth,innerHeight)<700?2.9:1.25);
  cam.getWorldDirection(F);
@@ -521,7 +615,8 @@ function tick(now){
   c.win.scale.setScalar(on?1+6*sm((p-.3)/.25):1);
   c.fr.visible=!on||p<.3;c.fm.opacity=i===tgt?.95:.6;
   const st=!on||p<.58;c.wd.M.forEach(m=>m.stencilWrite=st);
-  c.g.visible=act<0||on||p<.97;
+  const rv=WZ.reveal<-1.5?1:WZ.reveal<0?0:sm((t-WZ.reveal-c.rank*.16)/.7);if(WZ.reveal>=0&&t-WZ.reveal>1.6)WZ.reveal=-2;
+  c.g.visible=(act<0||on||p<.97)&&rv>.001;if(act<0)c.g.scale.setScalar(.2+.8*rv);
   c.poi.visible=on&&p>.8;if(on)c.bk.rotation.y=cy+c.a-c.poi.rotation.y;
   if(i===tgt&&act<0){const q=c.g.worldToLocal(V.copy(cam.position)),L2=Math.hypot(q.x,q.z)||1,dx=-q.x/L2,dz=-q.z/L2,th=Math.atan2(-dx,-dz);c.fp.children.forEach(f=>{f.position.set(q.x+dx*f.userData.d-dz*.09*f.userData.side,.02,q.z+dz*f.userData.d+dx*.09*f.userData.side);f.rotation.y=th})}
   c.fp.children.forEach((f,j)=>f.material.opacity=i===tgt&&act<0?look*(f.userData.txt?.95:.5+.45*Math.sin(t*5-j*1.3)):0);
@@ -531,6 +626,9 @@ function tick(now){
  });
  room.visible=p<.97&&!AR.on;
  cam.fov=(cam.aspect<1?78:62)+(cam.aspect<1?16:17)*sm(p);cam.updateProjectionMatrix();
- lightFX(dt);audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
+ wzTick();lightFX(dt);audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
+{let pr=null;try{pr=JSON.parse(localStorage.getItem("horizons.prefs")||"null")}catch(e){}
+ if(pr&&!/[?&]wizard/.test(location.search)){(pr.act||[]).forEach(k=>sel.add(k));(pr.env||[]).forEach(k=>envSel.add(k));syncChips();layout(true);WZ.reveal=.3}
+ else WZ.open(0)}
 requestAnimationFrame(tick);
 </script></body></html>
