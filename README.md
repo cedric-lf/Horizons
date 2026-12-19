@@ -45,6 +45,6 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 
 ## Wizard
 - On the first visit, a short wizard floats in the living room as glass cards: a welcome screen, then **activities** (step 1 of 2) and **landscapes** (step 2 of 2). Several cards can be selected in each step; “Explore directly” skips it.
-- The landscapes are then sorted by match (activities 55 %, landscape types 45 %) and show a “xx% match” badge; the best matches open in front of you. The chosen activities are pre-selected in the top bar.
-- Choices are remembered on the device; “↺ Preferences” in the top bar opens the wizard again. Add `?wizard` to the address to always start with it.
+- The landscapes are then sorted by match (activities 55 %, landscape types 45 %) and show a “xx% match” badge; they rise and fade in one after the other, the best matches in front of you. The chosen activities are pre-selected in the top bar.
+- The wizard runs on every visit (nothing is stored). “↺ Preferences” in the top bar opens it again.
 - Settings in `index.html`: `OPT_ACT` and `OPT_ENV` (key, label, short label, Lucide icon, colour), and `s` (activities) and `e` (landscape types) affinities in each destination of `D`.
