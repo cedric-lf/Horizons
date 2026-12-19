@@ -88,7 +88,7 @@ const D=[
  poi:[{p:[[1640,700],[1612,620],[1590,560],[1580,515],[1578,492],[1610,478],[1560,462],[1615,448],[1565,436],[1600,424]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
   {pt:[130,420],pan:[170,360],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
   {pt:[930,470],pan:[930,400],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
-{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,sun:[422,395],fl:1.2,fire:[890,495,472],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
+{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[422,395],fl:1.2,fire:[890,495,472],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
  poi:[{pt:[210,378],pan:[210,335],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
   {p:[[1100,760],[1300,650],[1500,560],[1640,450],[1690,395]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
   {pt:[948,462],pan:[960,405],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
@@ -382,7 +382,7 @@ function dust(o,sun,eye,tMax){const near=o.near||.4,szA=o.sz||[.004,.009];
   fragmentShader:`uniform sampler2D uMap;uniform vec3 uCol;uniform float uA;varying float vA;void main(){gl_FragColor=vec4(uCol*texture2D(uMap,gl_PointCoord).a*vA*uA,1.);}`});
  const pts=new THREE.Points(geo,m);pts.frustumCulled=false;return pts}
 // Campfire (Merzouga): animated flames, a flickering glow on the sand and embers rising, placed over the fire of the panorama.
-function campfire(time,base,hgt){
+function campfire(time,base,hgt,opt={}){const NE=opt.embers??70,GL=opt.glow??1,RO=opt.order??90;
  const grp=new THREE.Group();grp.position.copy(base);
  const fm=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time},
   vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -395,9 +395,9 @@ function campfire(time,base,hgt){
     float fl=smoothstep(.25,.75,f*shape*1.6-u.y*.3);
     vec3 c=mix(vec3(1.,.25,.03),vec3(1.,.78,.35),fl);
     gl_FragColor=vec4(c*fl*1.6,1.);}`});
- const flames=new THREE.Group();[[0,.75,1,0],[.12,.55,.8,1],[-.13,.5,.72,2]].forEach(([x,w,hh,k])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w*hgt,hh*hgt),fm);q.position.set(x*hgt,hh*hgt/2,-k*.01);q.renderOrder=91;flames.add(q)});grp.add(flames);
- const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff7a2a,blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,opacity:.5}));glow.scale.set(hgt*4,hgt*2.2,1);glow.position.y=hgt*.25;glow.renderOrder=90;grp.add(glow);
- const N=70,ep=new Float32Array(N*3),er=new Float32Array(N*2);for(let i=0;i<N;i++){ep.set([(srand()-.5)*.4*hgt,.2*hgt,(srand()-.5)*.4*hgt],i*3);er.set([srand(),.03+srand()*.04],i*2)}
+ const flames=new THREE.Group();[[0,.75,1,0],[.12,.55,.8,1],[-.13,.5,.72,2]].forEach(([x,w,hh,k])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w*hgt,hh*hgt),fm);q.position.set(x*hgt,hh*hgt/2,-k*.01);q.renderOrder=RO+1;flames.add(q)});grp.add(flames);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff7a2a,blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,opacity:.5}));glow.scale.set(hgt*4,hgt*2.2,1);glow.position.y=hgt*.25;glow.renderOrder=RO;grp.add(glow);
+ const N=Math.max(NE,1),ep=new Float32Array(N*3),er=new Float32Array(N*2);for(let i=0;i<N;i++){ep.set([(srand()-.5)*.4*hgt,.2*hgt,(srand()-.5)*.4*hgt],i*3);er.set([srand(),.03+srand()*.04],i*2)}
  const eg=new THREE.BufferGeometry();eg.setAttribute("position",new THREE.BufferAttribute(ep,3));eg.setAttribute("rnd",new THREE.BufferAttribute(er,2));
  const em=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time,uH:{value:800},uK:{value:hgt},uMap:{value:DOT}},
   vertexShader:`uniform float uT,uH,uK;attribute vec2 rnd;varying float vA;varying vec3 vC;
@@ -407,10 +407,10 @@ function campfire(time,base,hgt){
     vA=smoothstep(0.,.08,life)*(1.-life)*min(1.,px);vC=mix(vec3(1.,.75,.3),vec3(1.,.25,.05),life);
     gl_PointSize=max(px,1.);gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform sampler2D uMap;varying float vA;varying vec3 vC;void main(){gl_FragColor=vec4(vC*texture2D(uMap,gl_PointCoord).a*vA*1.5,1.);}`});
- const embers=new THREE.Points(eg,em);embers.frustumCulled=false;embers.renderOrder=92;grp.add(embers);
+ const embers=new THREE.Points(eg,em);embers.frustumCulled=false;embers.renderOrder=RO+2;embers.visible=NE>0;grp.add(embers);
  const Pp=new THREE.Vector3();
  return{object:grp,update(cm,H,tt){cm.getWorldPosition(Pp);grp.worldToLocal(Pp);flames.rotation.y=Math.atan2(Pp.x,Pp.z);em.uniforms.uH.value=H;
-  glow.material.opacity=.32+.12*Math.sin(tt*11.)+.08*Math.sin(tt*23.7+1.3)}}}
+  glow.material.opacity=GL*(.32+.12*Math.sin(tt*11.)+.08*Math.sin(tt*23.7+1.3))}}}
 // Onsen steam (Arashiyama): soft puffs rising from the water surface and fading, over the steam of the panorama.
 function steam(time,pts,hgt){
  const N=90,P=new Float32Array(N*3),Rr=new Float32Array(N*2);
@@ -448,13 +448,43 @@ function birds(o,x0,W){
    d.position.set(b.c.x+Math.cos(an)*b.R,b.c.y+Math.sin(tt*.3+b.ph)*b.R*.12,b.c.z+Math.sin(an)*b.R*.7);
    d.rotation.set(0,Math.atan2(-Math.sin(an)*sg,Math.cos(an)*.7*sg),-sg*.35);d.scale.setScalar(b.s);d.updateMatrix();mesh.setMatrixAt(i,d.matrix)});
   mesh.instanceMatrix.needsUpdate=true}}}
+// Night sky (Merzouga): twinkling stars only where the panorama sky is dark, and now and then a shooting star.
+function starSky(time,src,o,x0,W){
+ const grp=new THREE.Group(),N=o.n,P=new Float32Array(N*3),Rr=new Float32Array(N*2);
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(P,3));geo.setAttribute("rnd",new THREE.BufferAttribute(Rr,2));geo.setDrawRange(0,0);
+ const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d");g.drawImage(im,0,0,512,256);const px=g.getImageData(0,0,512,256).data;let k=0,tries=0;
+  while(k<N&&tries++<N*40){const sMin=Math.sin((.5-o.y1/(W/2))*PI),el=Math.asin(sMin+srand()*(1-sMin)),x=srand()*W,y=(.5-el/PI)*(W/2),i=((y/(W/2)*256|0)*512+(x/W*512|0))*4,l=(px[i]*.3+px[i+1]*.55+px[i+2]*.15)/255;
+   if(l>.42||srand()>(.42-l)*4)continue;const dv=panoDir([x,y],x0,W).multiplyScalar(50).add(EYE);P.set(dv.toArray(),k*3);Rr.set([srand(),Math.pow(srand(),3)*(1-l)],k*2);k++}
+  geo.attributes.position.needsUpdate=geo.attributes.rnd.needsUpdate=true;geo.setDrawRange(0,k)};im.src=src;
+ const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time,uA:{value:0},uPR:{value:1},uMap:{value:DOT}},
+  vertexShader:`uniform float uT,uPR;attribute vec2 rnd;varying float vA;
+   void main(){float s=rnd.x,b=rnd.y;float tw=.55+.25*sin(uT*(1.3+3.*s)+s*60.)+.2*sin(uT*(7.+9.*s)+s*13.);
+    vA=(.35+.9*b)*tw;gl_PointSize=(1.6+2.6*b)*uPR;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D uMap;uniform float uA;varying float vA;void main(){gl_FragColor=vec4(vec3(.92,.95,1.)*texture2D(uMap,gl_PointCoord).a*vA*uA,1.);}`});
+ const pts=new THREE.Points(geo,m);pts.frustumCulled=false;pts.renderOrder=87;grp.add(pts);
+ // shooting star: a thin streak drawn as a quad from its tail to its head
+ const sg=new THREE.BufferGeometry(),sv=new Float32Array(12),sa=new Float32Array([0,0,1,1]);sg.setAttribute("position",new THREE.BufferAttribute(sv,3));sg.setAttribute("head",new THREE.BufferAttribute(sa,1));sg.setIndex([0,1,2,0,2,3]);
+ const smat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uA:{value:0}},
+  vertexShader:"attribute float head;varying float vH;void main(){vH=head;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"uniform float uA;varying float vH;void main(){gl_FragColor=vec4(vec3(1.,.97,.9)*pow(vH,2.5)*uA,1.);}"});
+ const streak=new THREE.Mesh(sg,smat);streak.frustumCulled=false;streak.renderOrder=87;grp.add(streak);
+ let next=4+srand()*6,t0=-10,A=new THREE.Vector3(),B=new THREE.Vector3(),dur=.8;const Hh=new THREE.Vector3(),Tt=new THREE.Vector3(),Ww=new THREE.Vector3(),Cc=new THREE.Vector3();
+ return{object:grp,update(tt,a,cm,H){m.uniforms.uA.value=a;m.uniforms.uPR.value=H/900;
+  if(tt>next){t0=tt;dur=.6+srand()*.6;const x=srand()*W,y=15+srand()*(o.y1-60);A.copy(panoDir([x,y],x0,W));B.copy(panoDir([x+(srand()<.5?-1:1)*(40+srand()*70),y+25+srand()*40],x0,W));next=tt+(srand()<.25?1.2:6+srand()*10)}
+  const k=(tt-t0)/dur;streak.visible=a>0&&k>=0&&k<=1;if(!streak.visible)return;
+  Hh.copy(A).lerp(B,k).normalize().multiplyScalar(50).add(EYE);Tt.copy(A).lerp(B,Math.max(0,k-.35)).normalize().multiplyScalar(50).add(EYE);
+  grp.worldToLocal(Cc.copy(cm.position));Ww.copy(Hh).sub(Tt).cross(Cc.sub(Hh)).normalize().multiplyScalar(.05);
+  sv.set([Tt.x,Tt.y,Tt.z,Tt.x,Tt.y,Tt.z,Hh.x+Ww.x,Hh.y+Ww.y,Hh.z+Ww.z,Hh.x-Ww.x,Hh.y-Ww.y,Hh.z-Ww.z]);sg.attributes.position.needsUpdate=true;
+  smat.uniforms.uA.value=a*Math.sin(k*PI)*1.2}}}
 const FT={value:0},EYE=new THREE.Vector3(0,1.6,0);
 const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01],near:1.1,sz:[.003,.005]},ROOM_SUN,EYE,3.6);
+const roomFire=campfire(FT,panoDir([541,486],150,1774).multiplyScalar(45).add(EYE),(panoDir([541,456],150,1774).multiplyScalar(45).y-panoDir([541,486],150,1774).multiplyScalar(45).y)*1.05,{embers:0,glow:.45,order:2});scene.add(roomFire.object);
 roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
 cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
  c.dust=dust(d.dust,c.sun,EYE,6);c.dust.renderOrder=90;c.poi.add(c.dust);
  if(d.fire){const Dd=25,base=panoDir([d.fire[0],d.fire[1]],d.x0,d.W).multiplyScalar(Dd).add(EYE),top=panoDir([d.fire[0],d.fire[2]],d.x0,d.W).multiplyScalar(Dd).add(EYE);
   c.fire=campfire(FT,base,(top.y-base.y)*1.25);c.poi.add(c.fire.object)}
+ if(d.stars){c.stars=starSky(FT,IMG[d.img],d.stars,d.x0,d.W);c.poi.add(c.stars.object)}
  if(d.birds){c.birds=birds(d.birds,d.x0,d.W);c.poi.add(c.birds.object)}
  if(d.steam){const [xa,xb,yw,yt]=d.steam,Dd=15,pts=[];for(let k=0;k<=8;k++)pts.push(panoDir([xa+(xb-xa)*k/8,yw],d.x0,d.W).multiplyScalar(Dd).add(EYE));
   const top=panoDir([(xa+xb)/2,yt],d.x0,d.W).multiplyScalar(Dd).add(EYE);c.steam=steam(FT,pts,(top.y-pts[4].y)*.8);c.poi.add(c.steam)}});
@@ -462,9 +492,9 @@ const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
 function lightFX(dt){
  const H=renderer.getDrawingBufferSize(new THREE.Vector2()).y,ru=roomDust.material.uniforms,lit=1-sm(p/.6);
  FT.value=t;roomDust.position.copy(cam.position).sub(EYE);ru.uT.value=t;ru.uH.value=H;ru.uA.value=.9*lit;roomDust.visible=lit>.01;
- roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
+ roomFire.object.visible=room.visible;if(room.visible)roomFire.update(cam,H,t);roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
  cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
-  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
+  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.stars)c.stars.update(t,on?a:0,cam,H);if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
   c.flare.update(cam,SW,a)})}
 

@@ -38,5 +38,6 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 - Fine dust floats in the sunbeam between you and the sun (0.4 to 6 m away). It is almost invisible until you face the sun, then it lights up; being close to you, it moves against the far landscape when you turn your head (stronger depth in the headset mode).
 - Arashiyama has steam rising from the onsen (`steam`: pool left and right edge, water level and steam top in pano pixels).
 - Birds soar above the Dolomites and gulls glide over the Algarve bay (`birds`: one entry per bird with pano x, pano y, distance, circle radius, size).
-- Merzouga has an animated campfire in the middle of the camp: flames, a flickering glow on the sand and rising embers.
+- Merzouga has an animated campfire in the middle of the camp (flames, a flickering glow on the sand, rising embers) and a starry sky: stars twinkle where the sky of the panorama is dark (`stars`), and a shooting star crosses it every 6 to 16 s, sometimes two in a row.
+- The fireplace of the living room has animated flames (`roomFire` line).
 - Settings are in `index.html`: `sun` (sun position in pano pixels), `fl` (flare size), `dust` (count, colour, wind) and `fire` (fire base and top in pano pixels) in each destination of `D`; the living-room values are on the `ROOM_SUN` line.
