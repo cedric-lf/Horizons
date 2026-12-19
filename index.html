@@ -76,22 +76,22 @@ function rrp(p,w,h,r){const x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.ab
 /* ---------- Données ---------- */
 const ACT=[["rando","Hiking"],["velo","Cycling"],["plongee","Diving"],["gastro","Food"],["detente","Relax"]];
 const D=[
-{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
+{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,chimneys:[[937,371],[959.5,366.5]],birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
-  {pt:[955,373],pan:[955,325],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
+  {pt:[955,373],pan:[955,290],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
 {n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,birds:{col:0x5e554d,list:[[420,300,45,6,.8],[500,285,55,8,.9],[640,295,40,5,.7],[760,280,60,9,1],[300,290,50,7,.85],[860,300,38,4,.7]],flap:.75,gull:1},sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
- poi:[{p:[[250,478],[200,440],[135,408]],pan:[200,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
-  {p:[[1600,590],[1560,500],[1535,440],[1512,392],[1550,372],[1590,360],[1635,346],[1690,335],[1740,320]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
-  {pt:[1150,395],pan:[1150,340],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
+ poi:[{p:[[250,478],[200,440],[135,408]],pan:[250,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
+  {p:[[1565,609],[1561,542],[1565,489],[1572,445],[1557,403],[1538,377],[1531,368],[1560,352],[1600,345],[1650,338],[1700,335],[1745,330]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
+  {pt:[1150,395],pan:[1150,300],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
 {n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,steam:[925,1170,505,430],sun:[1490,190],fl:.65,dust:{n:520,wind:[.02,-.015,.02],col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
  poi:[{p:[[1640,700],[1633,640],[1629,580],[1630,530],[1630,495],[1626,475],[1622,462]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
-  {pt:[130,420],pan:[170,360],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
-  {pt:[1050,500],pan:[1050,430],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
+  {pt:[198,418],pan:[198,352],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
+  {pt:[1050,500],pan:[1050,360],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
 {n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[434,401],fl:1.2,fire:[911,493,473],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
  poi:[{pt:[210,378],pan:[210,335],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
-  {p:[[1100,760],[1300,650],[1500,560],[1640,450],[1690,395]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
-  {pt:[965,458],pan:[975,400],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
+  {p:[[1100,760],[1300,650],[1440,540],[1520,450],[1600,415],[1660,402],[1710,393]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
+  {pt:[965,458],pan:[975,375],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
 ];
 
 /* ---------- Salon et mondes (panoramas) ---------- */
@@ -382,7 +382,7 @@ function dust(o,sun,eye,tMax){const near=o.near||.4,szA=o.sz||[.004,.009];
   fragmentShader:`uniform sampler2D uMap;uniform vec3 uCol;uniform float uA;varying float vA;void main(){gl_FragColor=vec4(uCol*texture2D(uMap,gl_PointCoord).a*vA*uA,1.);}`});
  const pts=new THREE.Points(geo,m);pts.frustumCulled=false;return pts}
 // Campfire (Merzouga): animated flames, a flickering glow on the sand and embers rising, placed over the fire of the panorama.
-function campfire(time,base,hgt,opt={}){const NE=opt.embers??70,GL=opt.glow??1,RO=opt.order??90;
+function campfire(time,base,hgt,opt={}){const NE=opt.embers??70,GL=opt.glow??1,RO=opt.order??90,WS=opt.wide??1;
  const grp=new THREE.Group();grp.position.copy(base);
  const fm=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:time},
   vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -395,7 +395,7 @@ function campfire(time,base,hgt,opt={}){const NE=opt.embers??70,GL=opt.glow??1,R
     float fl=smoothstep(.25,.75,f*shape*1.6-u.y*.3);
     vec3 c=mix(vec3(1.,.25,.03),vec3(1.,.78,.35),fl);
     gl_FragColor=vec4(c*fl*1.6,1.);}`});
- const flames=new THREE.Group();[[0,.75,1,0],[.12,.55,.8,1],[-.13,.5,.72,2]].forEach(([x,w,hh,k])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w*hgt,hh*hgt),fm);q.position.set(x*hgt,hh*hgt/2,-k*.01);q.renderOrder=RO+1;flames.add(q)});grp.add(flames);
+ const flames=new THREE.Group();[[0,.75,1,0],[.12,.55,.8,1],[-.13,.5,.72,2]].forEach(([x,w,hh,k])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w*hgt*WS,hh*hgt),fm);q.position.set(x*hgt*WS,hh*hgt/2,-k*.01);q.renderOrder=RO+1;flames.add(q)});grp.add(flames);
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xff7a2a,blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,opacity:.5}));glow.scale.set(hgt*4,hgt*2.2,1);glow.position.y=hgt*.25;glow.renderOrder=RO;grp.add(glow);
  const N=Math.max(NE,1),ep=new Float32Array(N*3),er=new Float32Array(N*2);for(let i=0;i<N;i++){ep.set([(srand()-.5)*.4*hgt,.2*hgt,(srand()-.5)*.4*hgt],i*3);er.set([srand(),.03+srand()*.04],i*2)}
  const eg=new THREE.BufferGeometry();eg.setAttribute("position",new THREE.BufferAttribute(ep,3));eg.setAttribute("rnd",new THREE.BufferAttribute(er,2));
@@ -412,23 +412,23 @@ function campfire(time,base,hgt,opt={}){const NE=opt.embers??70,GL=opt.glow??1,R
  return{object:grp,update(cm,H,tt){cm.getWorldPosition(Pp);grp.worldToLocal(Pp);flames.rotation.y=Math.atan2(Pp.x,Pp.z);em.uniforms.uH.value=H;
   glow.material.opacity=GL*(.32+.12*Math.sin(tt*11.)+.08*Math.sin(tt*23.7+1.3))}}}
 // Onsen steam (Arashiyama): soft puffs rising from the water surface and fading, over the steam of the panorama.
-function steam(time,pts,hgt){
- const N=90,P=new Float32Array(N*3),Rr=new Float32Array(N*2);
+function steam(time,pts,hgt,so={}){
+ const N=so.n||90,SZ=so.sz||1,LF=so.life||7,DR=so.drift??.35,AL=so.a||.5,CO=so.col||[.96,.94,.9],P=new Float32Array(N*3),Rr=new Float32Array(N*2);
  for(let i=0;i<N;i++){const a=pts[(srand()*pts.length)|0],b=pts[(srand()*pts.length)|0],k=srand();P.set([a.x+(b.x-a.x)*k,a.y,a.z+(b.z-a.z)*k],i*3);Rr.set([srand(),srand()],i*2)}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(P,3));g.setAttribute("rnd",new THREE.BufferAttribute(Rr,2));
- const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:time,uH:{value:800},uK:{value:hgt},uA:{value:0}},
-  vertexShader:`uniform float uT,uH,uK;attribute vec2 rnd;varying float vA,vS;
-   void main(){float s=rnd.x,life=fract(uT/(7.+4.*rnd.y)+s);
-    vec3 p=position+vec3(sin(life*3.+s*20.)*.25+life*.35,life,cos(life*2.5+s*13.)*.25)*uK;
+ const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:time,uH:{value:800},uK:{value:hgt},uA:{value:0},uSz:{value:SZ},uLf:{value:LF},uDr:{value:DR},uAl:{value:AL},uCo:{value:new THREE.Vector3(...CO)}},
+  vertexShader:`uniform float uT,uH,uK,uSz,uLf,uDr;attribute vec2 rnd;varying float vA,vS;
+   void main(){float s=rnd.x,life=fract(uT/(uLf*(1.+.55*rnd.y))+s);
+    vec3 p=position+vec3((sin(life*3.+s*20.)*.25)*uSz+life*life*uDr,life,cos(life*2.5+s*13.)*.25*uSz)*uK;
     vec4 mv=modelViewMatrix*vec4(p,1.);float d=max(-mv.z,.05);
-    gl_PointSize=min((.25+.7*life)*uK*uH*projectionMatrix[1][1]*.5/d,uH*.4);
+    gl_PointSize=min((.25+.7*life)*uSz*uK*uH*projectionMatrix[1][1]*.5/d,uH*.4);
     vA=smoothstep(0.,.25,life)*(1.-smoothstep(.55,1.,life));vS=s*40.+uT*.15;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform float uA;varying float vA,vS;
+  fragmentShader:`uniform float uA,uAl;uniform vec3 uCo;varying float vA,vS;
    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
    void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;
     float cl=n(gl_PointCoord*3.+vS)*.6+n(gl_PointCoord*7.-vS)*.4;
-    gl_FragColor=vec4(vec3(.96,.94,.9),pow(1.-r,2.)*smoothstep(.2,.75,cl)*vA*uA*.5);}`});
+    gl_FragColor=vec4(uCo,pow(1.-r,2.)*smoothstep(.2,.75,cl)*vA*uA*uAl);}`});
  const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=89;return o}
 // Birds: raptors soaring in wide circles above the Dolomites, gulls gliding and flapping over the Algarve bay.
 // Each list entry: [pano x, pano y, distance in m, circle radius in m, size].
@@ -478,7 +478,7 @@ function starSky(time,src,o,x0,W){
   smat.uniforms.uA.value=a*Math.sin(k*PI)*1.2}}}
 const FT={value:0},EYE=new THREE.Vector3(0,1.6,0);
 const ROOM_SUN=panoDir([1115,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01],near:1.1,sz:[.003,.005]},ROOM_SUN,EYE,3.6);
-const roomFire=campfire(FT,panoDir([541,486],150,1774).multiplyScalar(45).add(EYE),(panoDir([541,456],150,1774).multiplyScalar(45).y-panoDir([541,486],150,1774).multiplyScalar(45).y)*1.05,{embers:0,glow:.45,order:2});scene.add(roomFire.object);
+const RF=[545,479,452],rfB=panoDir([RF[0],RF[1]],150,1774).multiplyScalar(45).add(EYE),rfT=panoDir([RF[0],RF[2]],150,1774).multiplyScalar(45).add(EYE),roomFire=campfire(FT,rfB,(rfT.y-rfB.y)*1.05,{embers:0,glow:.4,order:2,wide:.8});scene.add(roomFire.object);
 roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
 cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
  c.dust=dust(d.dust,c.sun,EYE,6);c.dust.renderOrder=90;c.poi.add(c.dust);
@@ -486,6 +486,7 @@ cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.f
   c.fire=campfire(FT,base,(top.y-base.y)*1.25);c.poi.add(c.fire.object)}
  if(d.stars){c.stars=starSky(FT,IMG[d.img],d.stars,d.x0,d.W);c.poi.add(c.stars.object)}
  if(d.birds){c.birds=birds(d.birds,d.x0,d.W);c.poi.add(c.birds.object)}
+ if(d.chimneys){c.smoke=d.chimneys.map(q=>{const Dd=30,b=panoDir(q,d.x0,d.W).multiplyScalar(Dd).add(EYE);const sm2=steam(FT,[b],Dd*PI/887*34,{n:50,sz:.22,life:6,drift:.5,a:.85,col:[.86,.85,.83]});c.poi.add(sm2);return sm2})}
  if(d.steam){const [xa,xb,yw,yt]=d.steam,Dd=15,pts=[];for(let k=0;k<=8;k++)pts.push(panoDir([xa+(xb-xa)*k/8,yw],d.x0,d.W).multiplyScalar(Dd).add(EYE));
   const top=panoDir([(xa+xb)/2,yt],d.x0,d.W).multiplyScalar(Dd).add(EYE);c.steam=steam(FT,pts,(top.y-pts[4].y)*.8);c.poi.add(c.steam)}});
 const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
@@ -494,7 +495,7 @@ function lightFX(dt){
  FT.value=t;roomDust.position.copy(cam.position).sub(EYE);ru.uT.value=t;ru.uH.value=H;ru.uA.value=.9*lit;roomDust.visible=lit>.01;
  roomFire.object.visible=room.visible;if(room.visible)roomFire.update(cam,H,t);roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
  cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
-  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.stars)c.stars.update(t,on?a:0,cam,H);if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
+  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.stars)c.stars.update(t,on?a:0,cam,H);if(c.smoke)c.smoke.forEach(m2=>{m2.material.uniforms.uH.value=H;m2.material.uniforms.uA.value=a});if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
   c.flare.update(cam,SW,a)})}
 
