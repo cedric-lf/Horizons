@@ -79,19 +79,19 @@ const D=[
 {n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
-  {pt:[935,378],pan:[935,330],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
+  {pt:[955,373],pan:[955,325],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
 {n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,birds:{col:0x5e554d,list:[[420,300,45,6,.8],[500,285,55,8,.9],[640,295,40,5,.7],[760,280,60,9,1],[300,290,50,7,.85],[860,300,38,4,.7]],flap:.75,gull:1},sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
  poi:[{p:[[250,478],[200,440],[135,408]],pan:[200,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
   {p:[[1600,590],[1560,500],[1535,440],[1512,392],[1550,372],[1590,360],[1635,346],[1690,335],[1740,320]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
   {pt:[1150,395],pan:[1150,340],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
-{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,steam:[920,1100,507,430],sun:[1465,195],fl:.65,dust:{n:520,wind:[.02,-.015,.02],col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
- poi:[{p:[[1640,700],[1612,620],[1590,560],[1580,515],[1578,492],[1610,478],[1560,462],[1615,448],[1565,436],[1600,424]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
+{n:"Arashiyama",c:"Japan",pr:1290,img:"ara",W:1774,x0:950,steam:[925,1170,505,430],sun:[1490,190],fl:.65,dust:{n:520,wind:[.02,-.015,.02],col:[1,.9,.7]},s:{gastro:.9,detente:.85,rando:.7,velo:.5,plongee:0},
+ poi:[{p:[[1640,700],[1633,640],[1629,580],[1630,530],[1630,495],[1626,475],[1622,462]],pan:[1500,420],t:"Bamboo Grove",s:"2.5 km · 50 min · Easy",col:"#7dffb4",kind:"Hiking"},
   {pt:[130,420],pan:[170,360],t:"Kaiseki Dinner",s:"6 courses · €85",col:"#ff9fb1",kind:"Food"},
-  {pt:[930,470],pan:[930,400],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
-{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[422,395],fl:1.2,fire:[890,495,472],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
+  {pt:[1050,500],pan:[1050,430],t:"Private Onsen",s:"2 h soak · €18",col:"#c9a7ff",kind:"Relax"}]},
+{n:"Merzouga",c:"Morocco",pr:520,img:"mer",W:1774,x0:800,stars:{n:260,y1:170},sun:[434,401],fl:1.2,fire:[911,493,473],dust:{n:520,wind:[.45,.02,.12],col:[1,.72,.45]},s:{detente:.6,gastro:.7,velo:.55,rando:.6,plongee:0},
  poi:[{pt:[210,378],pan:[210,335],t:"Camel Caravan",s:"Sunset · 1 h 30 · €40",col:"#ffd166",kind:"Ride"},
   {p:[[1100,760],[1300,650],[1500,560],[1640,450],[1690,395]],pan:[1560,400],t:"Fat Bike in the Dunes",s:"12 km · 2 h · Moderate",col:"#6fd3ff",kind:"Cycling"},
-  {pt:[948,462],pan:[960,405],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
+  {pt:[965,458],pan:[975,400],t:"Night in a Berber Tent",s:"From €95 / night",col:"#c9a7ff",kind:"Relax"}]}
 ];
 
 /* ---------- Salon et mondes (panoramas) ---------- */
@@ -477,7 +477,7 @@ function starSky(time,src,o,x0,W){
   sv.set([Tt.x,Tt.y,Tt.z,Tt.x,Tt.y,Tt.z,Hh.x+Ww.x,Hh.y+Ww.y,Hh.z+Ww.z,Hh.x-Ww.x,Hh.y-Ww.y,Hh.z-Ww.z]);sg.attributes.position.needsUpdate=true;
   smat.uniforms.uA.value=a*Math.sin(k*PI)*1.2}}}
 const FT={value:0},EYE=new THREE.Vector3(0,1.6,0);
-const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01],near:1.1,sz:[.003,.005]},ROOM_SUN,EYE,3.6);
+const ROOM_SUN=panoDir([1115,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01],near:1.1,sz:[.003,.005]},ROOM_SUN,EYE,3.6);
 const roomFire=campfire(FT,panoDir([541,486],150,1774).multiplyScalar(45).add(EYE),(panoDir([541,456],150,1774).multiplyScalar(45).y-panoDir([541,486],150,1774).multiplyScalar(45).y)*1.05,{embers:0,glow:.45,order:2});scene.add(roomFire.object);
 roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
 cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
