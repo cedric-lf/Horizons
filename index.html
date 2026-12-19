@@ -76,11 +76,11 @@ function rrp(p,w,h,r){const x=-w/2,y=-h/2;p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.ab
 /* ---------- Données ---------- */
 const ACT=[["rando","Hiking"],["velo","Cycling"],["plongee","Diving"],["gastro","Food"],["detente","Relax"]];
 const D=[
-{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
+{n:"Dolomites",c:"Italy",pr:840,img:"dolo",W:1774,x0:887,birds:{col:0x15110e,list:[[700,250,70,9,.9],[760,270,85,6,1],[1180,240,90,11,1.1],[1260,265,75,7,.8],[980,215,110,14,1.2]],flap:.35},sun:[497,329],fl:1,dust:{n:520,wind:[.05,.01,.03],col:[1,.93,.78]},s:{rando:.95,velo:.8,gastro:.5,detente:.4,plongee:0},
  poi:[{p:[[1237,725],[1332,650],[1422,600],[1487,555],[1487,505],[1457,460],[1462,420],[1492,385],[1512,362],[1537,335],[1567,308]],pan:[1600,330],t:"Tre Cime Loop",s:"3 h 40 · +420 m · Moderate",col:"#7dffb4",kind:"Hiking"},
   {p:[[10,590],[200,560],[400,525],[620,478]],pan:[270,400],t:"Lago di Braies",s:"18 km · 2 h · Easy",col:"#ffd166",kind:"Cycling path"},
   {pt:[935,378],pan:[935,330],t:"Rifugio Auronzo",s:"Polenta & strudel · €12",col:"#ff9fb1",kind:"Food"}]},
-{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
+{n:"Algarve",c:"Portugal",pr:690,img:"alg",W:1774,x0:950,birds:{col:0x5e554d,list:[[420,300,45,6,.8],[500,285,55,8,.9],[640,295,40,5,.7],[760,280,60,9,1],[300,290,50,7,.85],[860,300,38,4,.7]],flap:.75,gull:1},sun:[582,327],fl:1.1,dust:{n:520,wind:[.16,.01,.05],col:[1,.95,.85]},s:{plongee:.9,detente:.85,gastro:.8,velo:.4,rando:.5},
  poi:[{p:[[250,478],[200,440],[135,408]],pan:[200,370],t:"Benagil Caves",s:"Snorkelling · 2 h · €45",col:"#6fd3ff",kind:"Diving"},
   {p:[[1600,590],[1560,500],[1535,440],[1512,392],[1550,372],[1590,360],[1635,346],[1690,335],[1740,320]],pan:[1620,400],t:"Seven Hanging Valleys Trail",s:"5.7 km · 2 h · +80 m",col:"#7dffb4",kind:"Hiking"},
   {pt:[1150,395],pan:[1150,340],t:"Cataplana in Lagos",s:"Harbour table · €28",col:"#ff9fb1",kind:"Food"}]},
@@ -361,12 +361,12 @@ function sunFlare(size){
 // Dust motes, as in the 3D version: tiny specks floating in the sunbeam between you and the sun (0.4–6 m away).
 // They are almost invisible until you face the sun, then they light up against it; their nearness gives parallax against the far landscape.
 const DOT=cv(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.35,"rgba(255,255,255,.55)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
-function dust(o,sun,eye,tMax){
+function dust(o,sun,eye,tMax){const near=o.near||.4,szA=o.sz||[.004,.009];
  const n=o.n,pos=new Float32Array(n*3),rnd=new Float32Array(n*2),U=new THREE.Vector3(),Vv=new THREE.Vector3(),q=new THREE.Vector3();
  U.set(0,1,0).cross(sun).normalize();Vv.copy(sun).cross(U).normalize();
- for(let i=0;i<n;){const tt=.4+Math.pow(srand(),1.4)*(tMax-.4),r=Math.sqrt(srand())*(.5+tt*.3),a=srand()*PI*2;
+ for(let i=0;i<n;){const tt=near+Math.pow(srand(),1.4)*(tMax-near),r=Math.sqrt(srand())*(.5+tt*.3),a=srand()*PI*2;
   q.copy(eye).addScaledVector(sun,tt).addScaledVector(U,Math.cos(a)*r).addScaledVector(Vv,Math.sin(a)*r);if(q.y<.05)continue;
-  pos.set(q.toArray(),i*3);rnd.set([srand(),.004+srand()*.009],i*2);i++}
+  pos.set(q.toArray(),i*3);rnd.set([srand(),szA[0]+srand()*szA[1]],i*2);i++}
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("rnd",new THREE.BufferAttribute(rnd,2));
  const m=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
   uniforms:{uT:{value:0},uA:{value:0},uSun:{value:new THREE.Vector3(0,1,0)},uCol:{value:new THREE.Color(...o.col)},uH:{value:800},uMap:{value:DOT},uWind:{value:new THREE.Vector3(...(o.wind||[0,0,0]))}},
@@ -430,13 +430,32 @@ function steam(time,pts,hgt){
     float cl=n(gl_PointCoord*3.+vS)*.6+n(gl_PointCoord*7.-vS)*.4;
     gl_FragColor=vec4(vec3(.96,.94,.9),pow(1.-r,2.)*smoothstep(.2,.75,cl)*vA*uA*.5);}`});
  const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=89;return o}
+// Birds: raptors soaring in wide circles above the Dolomites, gulls gliding and flapping over the Algarve bay.
+// Each list entry: [pano x, pano y, distance in m, circle radius in m, size].
+function birds(o,x0,W){
+ const Pp=[0,0,-.25,0,0,.3,-.06,0,0,.06,0,0,-.5,0,-.02,.5,0,-.02,-.25,0,.1,.25,0,.1],side=[0,0,0,0,-1,1,-.5,.5],I=[0,2,1,0,1,3,2,4,6,3,7,5,2,6,1,3,1,7];
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(Pp,3));geo.setAttribute("side",new THREE.Float32BufferAttribute(side,1));geo.setIndex(I);
+ const L=o.list.map(([x,y,dist,R,sz])=>({c:panoDir([x,y],x0,W).multiplyScalar(dist).add(EYE),R,s:sz*(o.gull?2.2:2.4),w:(srand()<.5?-1:1)*(.8+srand()*.6)/R*(o.gull?2.2:1.6),ph:srand()*PI*2}));
+ const ph=new Float32Array(L.length);L.forEach((b,i)=>ph[i]=b.ph*3.);geo.setAttribute("iPhase",new THREE.InstancedBufferAttribute(ph,1));
+ const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:{value:0},uCol:{value:new THREE.Color(o.col)},uF:{value:o.flap},uA:{value:0}},
+  vertexShader:`attribute float side,iPhase;uniform float uT,uF;
+   void main(){float fl=smoothstep(-.2,.4,sin(uT*.35+iPhase))*uF+(1.-uF)*.15;float w=sin(uT*(5.5+3.*uF)+iPhase)*.45*fl+.1;
+    vec3 p=position;p.y+=abs(side)*w;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}`,
+  fragmentShader:"uniform vec3 uCol;uniform float uA;void main(){gl_FragColor=vec4(uCol,uA);}"});
+ const mesh=new THREE.InstancedMesh(geo,m,L.length);mesh.frustumCulled=false;mesh.renderOrder=88;const d=new THREE.Object3D();
+ return{object:mesh,update(tt,a){m.uniforms.uT.value=tt;m.uniforms.uA.value=a;
+  L.forEach((b,i)=>{const an=b.ph+tt*b.w,sg=Math.sign(b.w);
+   d.position.set(b.c.x+Math.cos(an)*b.R,b.c.y+Math.sin(tt*.3+b.ph)*b.R*.12,b.c.z+Math.sin(an)*b.R*.7);
+   d.rotation.set(0,Math.atan2(-Math.sin(an)*sg,Math.cos(an)*.7*sg),-sg*.35);d.scale.setScalar(b.s);d.updateMatrix();mesh.setMatrixAt(i,d.matrix)});
+  mesh.instanceMatrix.needsUpdate=true}}}
 const FT={value:0},EYE=new THREE.Vector3(0,1.6,0);
-const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01]},ROOM_SUN,EYE,3.6);
+const ROOM_SUN=panoDir([1092,418],150,1774),roomFlare=sunFlare(.8),roomDust=dust({n:480,col:[1,.85,.6],wind:[.015,.008,.01],near:1.1,sz:[.003,.005]},ROOM_SUN,EYE,3.6);
 roomDust.renderOrder=40;roomDust.material.uniforms.uSun.value.copy(ROOM_SUN);scene.add(roomDust);
 cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.fl);
  c.dust=dust(d.dust,c.sun,EYE,6);c.dust.renderOrder=90;c.poi.add(c.dust);
  if(d.fire){const Dd=25,base=panoDir([d.fire[0],d.fire[1]],d.x0,d.W).multiplyScalar(Dd).add(EYE),top=panoDir([d.fire[0],d.fire[2]],d.x0,d.W).multiplyScalar(Dd).add(EYE);
   c.fire=campfire(FT,base,(top.y-base.y)*1.25);c.poi.add(c.fire.object)}
+ if(d.birds){c.birds=birds(d.birds,d.x0,d.W);c.poi.add(c.birds.object)}
  if(d.steam){const [xa,xb,yw,yt]=d.steam,Dd=15,pts=[];for(let k=0;k<=8;k++)pts.push(panoDir([xa+(xb-xa)*k/8,yw],d.x0,d.W).multiplyScalar(Dd).add(EYE));
   const top=panoDir([(xa+xb)/2,yt],d.x0,d.W).multiplyScalar(Dd).add(EYE);c.steam=steam(FT,pts,(top.y-pts[4].y)*.8);c.poi.add(c.steam)}});
 const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
@@ -445,7 +464,7 @@ function lightFX(dt){
  FT.value=t;roomDust.position.copy(cam.position).sub(EYE);ru.uT.value=t;ru.uH.value=H;ru.uA.value=.9*lit;roomDust.visible=lit>.01;
  roomFlare.update(cam,ROOM_SUN,act<0||p<.4?(AR.on?0:1)*lit:0);
  cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
-  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
+  u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
   c.flare.update(cam,SW,a)})}
 
