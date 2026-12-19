@@ -470,9 +470,9 @@ function starSky(time,src,o,x0,W){
  const streak=new THREE.Mesh(sg,smat);streak.frustumCulled=false;streak.renderOrder=87;grp.add(streak);
  let next=4+srand()*6,t0=-10,A=new THREE.Vector3(),B=new THREE.Vector3(),dur=.8;const Hh=new THREE.Vector3(),Tt=new THREE.Vector3(),Ww=new THREE.Vector3(),Cc=new THREE.Vector3();
  return{object:grp,update(tt,a,cm,H){m.uniforms.uA.value=a;m.uniforms.uPR.value=H/900;
-  if(tt>next){t0=tt;dur=.6+srand()*.6;const x=srand()*W,y=15+srand()*(o.y1-60);A.copy(panoDir([x,y],x0,W));B.copy(panoDir([x+(srand()<.5?-1:1)*(40+srand()*70),y+25+srand()*40],x0,W));next=tt+(srand()<.25?1.2:6+srand()*10)}
+  if(tt>next){t0=tt;dur=1.1+srand()*.8;const x=srand()*W,y=70+srand()*130;A.copy(panoDir([x,y],x0,W));B.copy(panoDir([x+(srand()<.5?-1:1)*(70+srand()*90),y+40+srand()*50],x0,W));next=tt+(srand()<.25?1.2:6+srand()*10)}
   const k=(tt-t0)/dur;streak.visible=a>0&&k>=0&&k<=1;if(!streak.visible)return;
-  Hh.copy(A).lerp(B,k).normalize().multiplyScalar(50).add(EYE);Tt.copy(A).lerp(B,Math.max(0,k-.35)).normalize().multiplyScalar(50).add(EYE);
+  Hh.copy(A).lerp(B,k).normalize().multiplyScalar(50).add(EYE);Tt.copy(A).lerp(B,Math.max(0,k-.5)).normalize().multiplyScalar(50).add(EYE);
   grp.worldToLocal(Cc.copy(cm.position));Ww.copy(Hh).sub(Tt).cross(Cc.sub(Hh)).normalize().multiplyScalar(.05);
   sv.set([Tt.x,Tt.y,Tt.z,Tt.x,Tt.y,Tt.z,Hh.x+Ww.x,Hh.y+Ww.y,Hh.z+Ww.z,Hh.x-Ww.x,Hh.y-Ww.y,Hh.z-Ww.z]);sg.attributes.position.needsUpdate=true;
   smat.uniforms.uA.value=a*Math.sin(k*PI)*1.2}}}
