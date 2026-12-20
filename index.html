@@ -44,14 +44,19 @@ body.ar{background:transparent!important}
 body.vr #vrx{display:block}
 body.vr .f,body.vr #vg{display:none!important}
 #gyro{right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;place-items:center;font-size:20px}
+#wzbar{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;padding:8px;opacity:0;pointer-events:none}
+#wzbar.on{opacity:1;pointer-events:auto}
+#wzbar button{font:inherit;font-size:16px;font-weight:600;padding:13px 26px;border-radius:99px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;white-space:nowrap}
+#wzbar button.pri{background:#fff;color:#1b1f27;border-color:#fff;text-shadow:none}
 #sbtn{right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:inherit;font-size:20px}
-@media (max-width:760px){#brand{display:none}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px){#brand{display:none}#wzbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#hint{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video><div id="vg"></div><div id="brand" class="f g">Horizons</div>
 <div id="top" class="f g"><b>Activities</b></div>
 <button id="back" class="f g">← Step back</button>
 <button id="cta" class="f g"></button>
 <div id="hint" class="f g"></div>
+<div id="wzbar" class="f g"><button id="wzb2"></button><button id="wzb1" class="pri"></button></div>
 <div id="dock" class="f"><div id="dmenu"><button id="vrbtn" class="g" style="--i:3" aria-label="Virtual headset mode" title="Virtual headset mode"></button><button id="arbtn" class="g" style="--i:2" aria-label="Show my real room" title="Show my real room"></button><button id="gyro" class="g" style="--i:1" aria-label="Enable gyroscope" title="Enable gyroscope"></button><button id="sbtn" class="g" style="--i:0" aria-label="Sound on/off"></button></div><button id="dockbtn" class="g" aria-label="Menu" title="Menu"></button></div>
 <button id="vrx" class="g">Exit VR</button>
 <div id="toast" class="f g">Next step: dates and travellers (mock-up)</div>
@@ -542,29 +547,30 @@ function wzButton(label,primary){return cv(560,150,(x,w,h)=>{x.beginPath();x.rou
 function wzAdd(mesh,a,y,o={}){const R0=WZ.R;mesh.position.set(Math.sin(a)*R0,y,-Math.cos(a)*R0);mesh.rotation.y=-a;mesh.renderOrder=o.ro||45;WZ.grp.add(mesh);
  const it=Object.assign({m:mesh,a,y,app:0,hv:0,delay:o.delay||0,mats:[mesh.material]},o);WZ.items.push(it);return it}
 /* --- Hologram dioramas (step 2): small procedural landscapes, pale blue light, scanlines, rim glow --- */
-const HOLO_VS="varying vec3 vN,vW,vV;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}";
-const HOLO_FS="uniform float uT,uA,uS;uniform vec3 uC;varying vec3 vN,vW,vV;void main(){float fr=pow(1.-abs(dot(normalize(vN),vV)),2.);float sc=.55+.45*step(.45,fract(vW.y*90.-uT*1.2));float fl=.93+.07*sin(uT*41.+vW.y*7.);float a=(.07+.75*fr)*sc*fl*uA*(.75+.5*uS);gl_FragColor=vec4(uC*a,1.);}";
-function holoMats(){const u={uT:{value:0},uA:{value:0},uS:{value:0},uC:{value:new THREE.Color(.72,.9,1)}};
- return{u,face:new THREE.ShaderMaterial({uniforms:u,vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
-  line:new THREE.LineBasicMaterial({color:0xbfe6ff,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0})}}
-function holoAdd(grp,geo,H,x=0,y=0,z=0,ry=0,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,H.face);m.position.set(x,y,z);m.rotation.y=ry;m.scale.set(sx,sy,sz);grp.add(m);
+const HOLO_VS="varying vec3 vN,vW,vV;varying float vH;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vH=position.y;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}";
+// light from above and the front, rim light, a soft vertical gradient; uL sets how opaque this object is
+const HOLO_FS="uniform float uA,uL,uS;uniform vec3 uC;varying vec3 vN,vW,vV;varying float vH;void main(){vec3 n=normalize(vN);float fr=pow(1.-abs(dot(n,vV)),2.2);float df=max(dot(n,normalize(vec3(.35,1.,.45))),0.);float gr=.55+.45*smoothstep(-.05,1.,vH);float a=(.1+.45*df+.6*fr)*gr*uL*uA*(.85+.3*uS);gl_FragColor=vec4(uC*a,1.);}";
+function holoMats(){const u={uA:{value:0},uS:{value:0},uC:{value:new THREE.Color(1,1,1)}};
+ return{u,mat:lv=>new THREE.ShaderMaterial({uniforms:{uA:u.uA,uS:u.uS,uC:u.uC,uL:{value:lv}},vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
+  line:new THREE.LineBasicMaterial({color:0xffffff,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0})}}
+function holoAdd(grp,geo,H,x=0,y=0,z=0,ry=0,sx=1,sy=1,sz=1,lv=1){const m=new THREE.Mesh(geo,H.mat(lv));m.position.set(x,y,z);m.rotation.y=ry;m.scale.set(sx,sy,sz);grp.add(m);
  const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),H.line);l.position.copy(m.position);l.rotation.copy(m.rotation);l.scale.copy(m.scale);grp.add(l);return m}
 function holoTerrain(f,seg=36){const g=new THREE.PlaneGeometry(2,2,seg,seg);g.rotateX(-PI/2);const P=g.attributes.position;
  for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);const r=Math.hypot(x,z);if(r>.98){x*=.98/r;z*=.98/r}P.setXYZ(i,x,f(x,z,Math.hypot(x,z)),z)}g.computeVertexNormals();return g}
 function diorama(kind,H){const g=new THREE.Group(),R1=srand;
- holoAdd(g,new THREE.CylinderGeometry(1,1.04,.06,48,1,true),H,0,-.03,0);[1,.98,.7].forEach(r=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:64},(_,k)=>new THREE.Vector3(Math.cos(k/64*PI*2)*r,0,Math.sin(k/64*PI*2)*r))),H.line);g.add(l)});
+ holoAdd(g,new THREE.CylinderGeometry(1,1.04,.06,48,1,true),H,0,-.03,0,0,1,1,1,.35);[1,.98,.7].forEach(r=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:64},(_,k)=>new THREE.Vector3(Math.cos(k/64*PI*2)*r,0,Math.sin(k/64*PI*2)*r))),H.line);g.add(l)});
  const cone=(r,h,s=6)=>new THREE.ConeGeometry(r,h,s);
  if(kind==="montagne"){[[-.28,0,.05,.55,1.15],[.32,0,.2,.42,.85],[.05,0,-.42,.36,.7],[.55,0,-.35,.26,.5]].forEach(([x,y,z,r,h])=>holoAdd(g,cone(r,h,5),H,x,h/2,z,R1()*3));
-  holoAdd(g,new THREE.TorusGeometry(.22,.012,4,24).rotateX(PI/2),H,-.45,.03,.55)}
- else if(kind==="mer"){holoAdd(g,holoTerrain((x,z)=>x>.15?.02+.03*Math.sin(x*14):-.02+.02*Math.sin(x*9+z*6)),H);
+  holoAdd(g,new THREE.CircleGeometry(.24,24).rotateX(-PI/2),H,-.45,.03,.55,0,1,1,1,.45)}
+ else if(kind==="mer"){holoAdd(g,holoTerrain((x,z)=>x>.15?.02+.03*Math.sin(x*14):-.02+.02*Math.sin(x*9+z*6)),H,0,0,0,0,1,1,1,.5);
   const tr=new THREE.CylinderGeometry(.025,.04,.75,6,6),P=tr.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i)+.375;P.setX(i,P.getX(i)+.12*y*y)}tr.computeVertexNormals();holoAdd(g,tr,H,.5,.4,.1);
   for(let k=0;k<6;k++){const a=k/6*PI*2;holoAdd(g,new THREE.SphereGeometry(1,8,4),H,.62+Math.cos(a)*.17,.78-.05,.1+Math.sin(a)*.17,-a,.22,.025,.06)}
   holoAdd(g,new THREE.ConeGeometry(.12,.06,4),H,-.4,.03,-.3,0,1.6,1,.6)}
- else if(kind==="desert"){holoAdd(g,holoTerrain((x,z,r)=>(.55*Math.pow(Math.max(0,Math.sin(x*2.2+z*.9+1.)),1.6)+.25*Math.pow(Math.max(0,Math.sin(x*3.7-z*2.3)),2))*(1-r*r)+.02,44),H);
-  holoAdd(g,new THREE.ConeGeometry(.2,.2,4),H,-.4,.12,.5,PI/4);holoAdd(g,new THREE.ConeGeometry(.15,.16,4),H,-.1,.1,.62,PI/4);holoAdd(g,new THREE.SphereGeometry(.13,12,8),H,.5,.95,-.5)}
+ else if(kind==="desert"){holoAdd(g,holoTerrain((x,z,r)=>(.55*Math.pow(Math.max(0,Math.sin(x*2.2+z*.9+1.)),1.6)+.25*Math.pow(Math.max(0,Math.sin(x*3.7-z*2.3)),2))*(1-r*r)+.02,44),H,0,0,0,0,1,1,1,.6);
+  holoAdd(g,new THREE.ConeGeometry(.2,.2,4),H,-.4,.12,.5,PI/4);holoAdd(g,new THREE.ConeGeometry(.15,.16,4),H,-.1,.1,.62,PI/4);holoAdd(g,new THREE.SphereGeometry(.13,12,8),H,.5,.95,-.5,0,1,1,1,.7)}
  else if(kind==="foret"){for(let k=0;k<9;k++){const a=k*2.4,r=.25+.55*((k*.37)%1),x=Math.cos(a)*r,z=Math.sin(a)*r,h=.45+.35*((k*.61)%1);
-  if(k%3===2)holoAdd(g,new THREE.IcosahedronGeometry(h*.35,0),H,x,h*.6,z);else holoAdd(g,cone(h*.28,h,6),H,x,h/2+.1,z);holoAdd(g,new THREE.CylinderGeometry(.02,.025,.12,5),H,x,.06,z)}}
- else if(kind==="lacs"){holoAdd(g,holoTerrain((x,z,r)=>.32*sm((r-.5)/.45)*(.7+.3*Math.sin(Math.atan2(z,x)*3))),H);holoAdd(g,new THREE.CircleGeometry(.5,32).rotateX(-PI/2),H,0,.03,0);
+  if(k%3===2)holoAdd(g,new THREE.IcosahedronGeometry(h*.35,0),H,x,h*.6,z);else holoAdd(g,cone(h*.28,h,6),H,x,h/2+.1,z);holoAdd(g,new THREE.CylinderGeometry(.02,.025,.12,5),H,x,.06,z,0,1,1,1,.6)}}
+ else if(kind==="lacs"){holoAdd(g,holoTerrain((x,z,r)=>.32*sm((r-.5)/.45)*(.7+.3*Math.sin(Math.atan2(z,x)*3))),H,0,0,0,0,1,1,1,.5);holoAdd(g,new THREE.CircleGeometry(.5,32).rotateX(-PI/2),H,0,.03,0,0,1,1,1,.4);
   holoAdd(g,new THREE.ConeGeometry(.1,.26,3),H,.05,.17,.05,0,.15,1,1);holoAdd(g,new THREE.BoxGeometry(.2,.04,.06),H,.05,.05,.05)}
  else if(kind==="village"){[[-.35,.2,.22,.2,.18],[.15,.35,.26,.22,.2],[.45,-.15,.2,.18,.16],[-.15,-.35,.24,.2,.18],[.4,.42,.18,.16,.14]].forEach(([x,z,w,h,d])=>{holoAdd(g,new THREE.BoxGeometry(w,h,d),H,x,h/2,z,.3);holoAdd(g,new THREE.ConeGeometry(Math.max(w,d)*.75,.14,4),H,x,h+.07,z,.3+PI/4)});
   holoAdd(g,new THREE.BoxGeometry(.14,.5,.14),H,-.05,.25,.02);holoAdd(g,new THREE.ConeGeometry(.11,.22,4),H,-.05,.61,.02,PI/4)}
@@ -574,7 +580,7 @@ const RA=3;// bubbles live on a cylinder: u = arc length (m) at radius RA, y = h
 function arcPos(o,u,y,r){const a=u/RA;o.position.set(Math.sin(a)*r,y,-Math.cos(a)*r);o.rotation.set(0,-a,0)}
 function wzBuild(step){
  // old items fade out, new ones come in
- WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.hov=null;WZ.drag=null;WZ.step=step;WZ.t0=t;
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.hov=null;WZ.drag=null;WZ.step=step;WZ.t0=t;setTimeout(wzBar);
  const port=cam.aspect<1;WZ.R=port?3.6:3.3;
  if(step===0){
   const ic=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),wzMat(iconTex("Compass","#ffffff",256)));wzAdd(ic,0,2.42,{ro:46,delay:0});
@@ -585,13 +591,13 @@ function wzBuild(step){
   return}
  const q=step===1?["What do you feel like doing?","Tap to pick as many as you like, drag the bubbles around."]:["Which landscapes call you?","Pick as many as you like."];
  const tw=port?1.9:2.6;
- wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(tw,tw*.22),wzMat(wzText([["STEP "+step+" OF 2","600 36px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.7)",60],[q[0],"700 70px -apple-system,Segoe UI,sans-serif","#fff",150],[q[1],"500 40px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.85)",215]],1500,330))),0,step===1?2.8:2.3,{delay:0});
+ wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(tw,tw*.22),wzMat(wzText([["STEP "+step+" OF 2","600 36px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.7)",60],[q[0],"700 70px -apple-system,Segoe UI,sans-serif","#fff",150],[q[1],"500 40px -apple-system,Segoe UI,sans-serif","rgba(255,255,255,.85)",215]],1500,330))),0,step===1?3:2.3,{delay:0});
  const bw=.78,bh=.21,bd=(bw/2+.06)/WZ.R,byy=step===1?.6:.62;
  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton("← Back",false))),-bd,byy,{btn:"back",delay:.5});
  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton(step===1?"Continue →":"Show landscapes →",true))),bd,byy,{btn:"next",delay:.55});
  if(step===1){
   // bubbles burst out from in front of you and scatter in a loose arc around you
-  const n=OPT_ACT.length,homes=OPT_ACT.map((_,i)=>[(i-(n-1)/2)*.86+(srand()-.5)*.2,1.38+(i%2?.3:-.28)+(srand()-.5)*.12]);
+  const n=OPT_ACT.length,homes=OPT_ACT.map((_,i)=>{const row=i%3,col=Math.floor(i/3);return[(col-1)*1.02+(row===1?.5:0)-.25+(srand()-.5)*.25,1.32+(1-row)*.57+(srand()-.5)*.12]});
   OPT_ACT.forEach(([k,l,,icon,col],i)=>{
    const s=.7+srand()*.12,cvs=document.createElement("canvas");cvs.width=512;cvs.height=600;const tx=new THREE.CanvasTexture(cvs);tx.anisotropy=4;
    const face=new THREE.Mesh(new THREE.PlaneGeometry(s,s*600/512),wzMat(tx));face.renderOrder=45;WZ.grp.add(face);
@@ -601,12 +607,15 @@ function wzBuild(step){
    WZ.items.push(it);drawChoice(it)});
   return}
  // step 2: hologram dioramas on a horizontal ring around you, turning slowly
- const n=OPT_ENV.length,span=port?2.4:2.6;
+ const n=OPT_ENV.length,span=port?3.1:3.2;
  OPT_ENV.forEach(([k,l],i)=>{const a=((i-(n-1)/2)/((n-1)/2))*span/2,H=holoMats(),g=diorama(k,H);
   const root=new THREE.Group();root.add(g);g.scale.setScalar(.3);root.renderOrder=46;g.traverse(o=>o.renderOrder=46);WZ.grp.add(root);
   const lab=wzLabel(l,.55);WZ.grp.add(lab);
   const hit=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.6,12),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,transparent:true,opacity:0}));WZ.grp.add(hit);
   WZ.items.push({m:hit,dio:root,g,H,lab,mats:[lab.material],k,l,set:WZ.env,choice:1,a,app:0,hv:0,sl:0,delay:.08+i*.07,ph:i*1.3})})}
+function wzBar(){const b=$("#wzbar"),on=WZ.on&&WZ.step>=0;b.classList.toggle("on",on);if(!on)return;
+ const L=WZ.step===0?["Explore directly","Start"]:WZ.step===1?["← Back","Continue →"]:["← Back","Show landscapes →"];$("#wzb2").textContent=L[0];$("#wzb1").textContent=L[1]}
+$("#wzb1").onclick=()=>WZ.click({btn:WZ.step===0?"start":"next"});$("#wzb2").onclick=()=>WZ.click({btn:WZ.step===0?"skip":"back"});
 WZ.open=function(step){if(WZ.on&&WZ.step===step)return;if(act>=0)return;
  if(!WZ.on){WZ.act=new Set(sel);WZ.env=new Set(envSel);WZ.grp.rotation.y=cy;WZ.reveal=-1}
  WZ.on=true;sfx("whoosh",1);wzBuild(step)};
@@ -614,12 +623,12 @@ WZ.finish=function(skip){
  if(skip){sel.clear();envSel.clear()}else{sel.clear();WZ.act.forEach(k=>sel.add(k));envSel.clear();WZ.env.forEach(k=>envSel.add(k))}
  // landscape cards open around you, the best matches in front of you
  slotOff=cy;syncChips();savePrefs();layout(true);
- WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.on=false;WZ.step=-1;WZ.reveal=t+.35;sfx("whoosh",-1)};
+ WZ.old.push(...WZ.items.map(it=>(it.out=t,it)));WZ.items=[];WZ.on=false;WZ.step=-1;WZ.reveal=t+.35;wzBar();sfx("whoosh",-1)};
 WZ.click=function(it){if(!it)return;sfx("tick");
- if(it.choice){it.set.has(it.k)?it.set.delete(it.k):it.set.add(it.k);it.pop=t;if(it.bubble)drawChoice(it);return}
+ if(it.choice){const was=it.set.has(it.k);was?it.set.delete(it.k):it.set.add(it.k);it.pop=t;if(it.bubble)drawChoice(it);if(it.dio&&!was){it.spA=(it.spA||0)+PI*2;it.spT=t}return}
  if(it.btn==="start")wzBuild(1);else if(it.btn==="skip")WZ.finish(true);
  else if(it.btn==="back")wzBuild(WZ.step-1);else if(it.btn==="next"){if(WZ.step===1)wzBuild(2);else WZ.finish(false)}};
-WZ.pick=function(nx,ny){wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);const hit=wzRay.intersectObjects(WZ.items.filter(i=>(i.choice||i.btn)&&i.app>.6).map(i=>i.m),false)[0];return hit?WZ.items.find(i=>i.m===hit.object):null};
+WZ.pick=function(nx,ny){wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);const hit=wzRay.intersectObjects(WZ.items.filter(i=>(i.choice||(i.btn&&VR.on))&&i.app>.6).map(i=>i.m),false)[0];return hit?WZ.items.find(i=>i.m===hit.object):null};
 // drag a bubble: the pointer ray meets the bubble's cylinder (radius = its distance)
 const wzQ=new THREE.Quaternion(),wzO=new THREE.Vector3(),wzD=new THREE.Vector3();
 function wzDragTo(nx,ny){const it=WZ.drag.it;wzC.set(nx,ny);cam.updateMatrixWorld();wzRay.setFromCamera(wzC,cam);
@@ -648,20 +657,20 @@ function wzTick(){warmTick();
    A.u-=nu*push*wa/ws;A.y-=ny*push*wa/ws;C.u+=nu*push*wb/ws;C.y+=ny*push*wb/ws;
    // pushed bubbles settle where they were pushed (their home follows a little)
    A.hu-=nu*push*wa/ws*.5;A.hy-=ny*push*wa/ws*.5;C.hu+=nu*push*wb/ws*.5;C.hy+=ny*push*wb/ws*.5}}
- B.forEach(it=>{it.hy=Math.max(.9,Math.min(1.85,it.hy));it.hu=Math.max(-4.2,Math.min(4.2,it.hu))});
+ B.forEach(it=>{it.hy=Math.max(.72,Math.min(1.95,it.hy));it.hu=Math.max(-4.2,Math.min(4.2,it.hu))});
  const upd=(it,gone)=>{
   const a0=gone?1-sm((t-it.out)/.35):sm((t-WZ.t0-it.delay)/.5);it.app=a0;
   const hv=!gone&&it===WZ.hov?1:0;const was=it.hv>.5;it.hv+=(hv-it.hv)*.2;if(it.bubble&&was!==(it.hv>.5))drawChoice(it);
   const on=it.choice&&it.set.has(it.k),pop=it.pop?Math.max(0,1-(t-it.pop)/.45):0;
   if(it.bubble){const br=1+.025*Math.sin(t*1.1+it.ph),sc=it.sc*br*(.3+.7*a0)*(1+.1*pop*Math.sin(pop*PI)),r=it.r-.3*it.sl-.06*it.hv+(gone?.4*(1-a0):0);
    arcPos(it.m,it.u,it.y,r);it.m.scale.setScalar(sc);arcPos(it.ico,it.u,it.y+it.s*600/512*.123*sc,r-.05);it.ico.scale.setScalar(sc);it.mats.forEach(m=>m.opacity=a0);return}
-  if(it.dio){it.sl+=((on?1:0)-it.sl)*.1;const r=2.25-.35*it.sl-.08*it.hv,y=1.2+.04*Math.sin(t*.8+it.ph)-(1-a0)*.15,sc=(1+.28*it.sl+.06*it.hv)*(.6+.4*a0)*(1+.08*pop*Math.sin(pop*PI));
-   arcPos(it.dio,it.a*RA,y,r);it.dio.rotation.order="YXZ";it.dio.rotation.set(.42,-it.a,0);it.g.rotation.y=t*(.3+.4*it.sl)+it.ph;it.dio.scale.setScalar(sc);
-   it.H.u.uT.value=t;it.H.u.uA.value=a0*(1+.35*it.hv+.5*it.sl);it.H.u.uS.value=it.sl;it.H.line.opacity=a0*(.6+.2*it.hv+.3*it.sl);
-   arcPos(it.lab,it.a*RA,y-.2*sc,r);it.lab.material.opacity=a0*(.8+.2*it.sl);arcPos(it.m,it.a*RA,y+.12,r);return}
+  if(it.dio){it.sl+=((on?1:0)-it.sl)*.1;const r=2.4-.35*it.sl-.08*it.hv,y=1.2+.04*Math.sin(t*.8+it.ph)-(1-a0)*.15,sc=(1+.28*it.sl+.06*it.hv)*(.6+.4*a0)*(1+.08*pop*Math.sin(pop*PI));
+   arcPos(it.dio,it.a*RA,y,r);it.dio.rotation.order="YXZ";it.dio.rotation.set(.42,-it.a,0);const sp=it.spT!=null?(1-Math.pow(1-Math.min(1,(t-it.spT)/1.4),3)):1;it.g.rotation.y=t*.22+it.ph+(it.spA||0)+PI*2*(sp-1);it.dio.scale.setScalar(sc);
+   it.H.u.uA.value=a0*(1.35+.3*it.hv+.4*it.sl);it.H.u.uS.value=it.sl;it.H.line.opacity=a0*(.45+.15*it.hv+.25*it.sl);
+   arcPos(it.lab,it.a*RA,y-.36*sc,r);it.lab.lookAt(cam.position);it.lab.material.opacity=a0*(.8+.2*it.sl);arcPos(it.m,it.a*RA,y+.12,r);return}
   const lift=.07*it.hv+(it.btn?.32:0)+(1-a0)*-.25,sc=(1+.05*it.hv)*(.85+.15*a0);
   const r=WZ.R-lift,y=it.y-(1-a0)*.12;it.m.position.set(Math.sin(it.a)*r,y,-Math.cos(it.a)*r);it.m.rotation.set(0,-it.a,0);it.m.scale.setScalar(sc);
-  it.mats.forEach(m=>m.opacity=a0);if(it.btn)it.m.renderOrder=50};
+  it.mats.forEach(m=>m.opacity=a0);if(it.btn){it.m.renderOrder=50;it.m.visible=VR.on}};
  WZ.items.forEach(it=>upd(it,false));
  WZ.old=WZ.old.filter(it=>{upd(it,true);if(t-it.out>.4){[it.m,it.ico,it.dio,it.lab].forEach(o=>{if(!o)return;WZ.grp.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material&&q.material.map)q.material.map.dispose();if(q.material)q.material.dispose()})});return false}return true})}
 
