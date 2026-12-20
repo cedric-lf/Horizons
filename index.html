@@ -521,21 +521,23 @@ const WZ={on:false,step:-1,act:new Set(),env:new Set(),grp:new THREE.Group(),ite
 WZ.grp.renderOrder=40;scene.add(WZ.grp);
 const wzRay=new THREE.Raycaster(),wzC=new THREE.Vector2();
 function wzMat(map,ro){return new THREE.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,opacity:0})}
-// card face: glass, coloured glow behind the icon, label, check circle
-function drawChoice(it){const x=it.cx,w=512,h=600,on=it.set.has(it.k),hv=it.hv>.5;x.clearRect(0,0,w,h);
- x.save();x.beginPath();x.roundRect(8,8,w-16,h-16,58);x.clip();
+// choice: a glass disc with the icon floating inside, the label underneath, a check badge on the rim
+function drawChoice(it){const x=it.cx,w=512,h=600,on=it.set.has(it.k),hv=it.hv>.5,cx=256,cy0=226,R0=196;x.clearRect(0,0,w,h);
+ x.save();x.beginPath();x.arc(cx,cy0,R0,0,PI*2);x.clip();
  x.fillStyle=on?"rgba(34,38,48,.66)":"rgba(16,20,30,"+(hv?.5:.6)+")";x.fillRect(0,0,w,h);
- const gl=x.createLinearGradient(0,0,0,h*.5);gl.addColorStop(0,"rgba(255,255,255,.22)");gl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(0,0,w,h);
- const rg=x.createRadialGradient(256,250,10,256,250,210);rg.addColorStop(0,it.col+(on?"40":"16"));rg.addColorStop(1,it.col+"00");x.fillStyle=rg;x.fillRect(0,0,w,h);x.restore();
- x.beginPath();x.roundRect(8,8,w-16,h-16,58);x.lineWidth=on?7:3;x.strokeStyle=on?"#fff":"rgba(255,255,255,"+(hv?.7:.38)+")";x.stroke();
- x.fillStyle="#fff";x.textAlign="center";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=12;
- const words=it.l.split(" ");let lines=[it.l];x.font="600 44px -apple-system,Segoe UI,sans-serif";
- if(x.measureText(it.l).width>w-70){let best=1;for(let i=1;i<words.length;i++)if(Math.abs(x.measureText(words.slice(0,i).join(" ")).width-x.measureText(words.slice(i).join(" ")).width)<Math.abs(x.measureText(words.slice(0,best).join(" ")).width-x.measureText(words.slice(best).join(" ")).width))best=i;lines=[words.slice(0,best).join(" "),words.slice(best).join(" ")]}
- lines.forEach((l,i)=>x.fillText(l,w/2,lines.length>1?492+i*52:518));x.shadowBlur=0;
- x.beginPath();x.arc(w-66,66,26,0,PI*2);if(on){x.fillStyle="#fff";x.fill();x.strokeStyle="#1b1f27";x.lineWidth=6;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(w-78,66);x.lineTo(w-69,76);x.lineTo(w-53,56);x.stroke()}else{x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=3;x.stroke()}
+ const gl=x.createLinearGradient(0,cy0-R0,0,cy0+R0*.2);gl.addColorStop(0,"rgba(255,255,255,.24)");gl.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gl;x.fillRect(0,0,w,h);
+ const rg=x.createRadialGradient(cx,cy0,10,cx,cy0,R0);rg.addColorStop(0,"rgba(255,255,255,"+(on?.2:.07)+")");rg.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=rg;x.fillRect(0,0,w,h);x.restore();
+ x.beginPath();x.arc(cx,cy0,R0-3,0,PI*2);x.lineWidth=on?7:3;x.strokeStyle=on?"#fff":"rgba(255,255,255,"+(hv?.7:.4)+")";x.stroke();
+ x.fillStyle="#fff";x.textAlign="center";x.font="600 46px -apple-system,Segoe UI,sans-serif";
+ const words=it.l.split(" ");let lines=[it.l];
+ if(x.measureText(it.l).width>w-30){let best=1;for(let i=1;i<words.length;i++)if(Math.abs(x.measureText(words.slice(0,i).join(" ")).width-x.measureText(words.slice(i).join(" ")).width)<Math.abs(x.measureText(words.slice(0,best).join(" ")).width-x.measureText(words.slice(best).join(" ")).width))best=i;lines=[words.slice(0,best).join(" "),words.slice(best).join(" ")]}
+ x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=16;for(let k=0;k<2;k++)lines.forEach((l,i)=>x.fillText(l,w/2,lines.length>1?496+i*54:516));x.shadowBlur=0;
+ const bx=cx+R0*.7,by2=cy0-R0*.7;x.beginPath();x.arc(bx,by2,30,0,PI*2);
+ if(on){x.fillStyle="#fff";x.fill();x.strokeStyle="#1b1f27";x.lineWidth=6;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(bx-12,by2);x.lineTo(bx-3,by2+10);x.lineTo(bx+13,by2-10);x.stroke()}
+ else{x.fillStyle="rgba(16,20,30,.6)";x.fill();x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=3;x.stroke()}
  it.tx.needsUpdate=true}
-function wzText(lines,wpx,hpx){return cv(wpx,hpx,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,70);x.fillStyle="rgba(16,20,30,.62)";x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.35)";x.stroke();x.textAlign="center";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=14;
- lines.forEach(([txt,font,col,y])=>{x.fillStyle=col;let f=font;x.font=f;let sz=parseInt(f.match(/(\d+)px/)[1]);while(x.measureText(txt).width>w-110&&sz>20){sz-=2;x.font=f.replace(/\d+px/,sz+"px")}x.fillText(txt,w/2,y)})})}
+function wzText(lines,wpx,hpx){return cv(wpx,hpx,(x,w,h)=>{x.textAlign="center";x.shadowColor="rgba(0,0,0,.75)";x.shadowBlur=26;
+ lines.forEach(([txt,font,col,y])=>{x.fillStyle=col;let f=font;x.font=f;let sz=parseInt(f.match(/(\d+)px/)[1]);while(x.measureText(txt).width>w-60&&sz>20){sz-=2;x.font=f.replace(/\d+px/,sz+"px")}x.fillText(txt,w/2,y);x.fillText(txt,w/2,y)})})}
 function wzButton(label,primary){return cv(560,150,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,(h-12)/2);x.fillStyle=primary?"#fff":"rgba(16,20,30,.6)";x.fill();x.lineWidth=3;x.strokeStyle=primary?"#fff":"rgba(255,255,255,.5)";x.stroke();
  x.fillStyle=primary?"#1b1f27":"#fff";x.font="600 50px -apple-system,Segoe UI,sans-serif";x.textAlign="center";x.fillText(label,w/2,h/2+18)})}
 function wzAdd(mesh,a,y,o={}){const R0=WZ.R;mesh.position.set(Math.sin(a)*R0,y,-Math.cos(a)*R0);mesh.rotation.y=-a;mesh.renderOrder=o.ro||45;WZ.grp.add(mesh);
@@ -556,7 +558,7 @@ function wzBuild(step){
  opts.forEach(([k,l,,icon,col],i)=>{const r=Math.floor(i/C),inRow=Math.min(C,n-r*C),c=i-r*C,a=(c-(inRow-1)/2)*da,y=y0-r*(ch+gp);
   const cvs=document.createElement("canvas");cvs.width=512;cvs.height=600;const tx=new THREE.CanvasTexture(cvs);tx.anisotropy=4;
   const face=new THREE.Mesh(new THREE.PlaneGeometry(cw,ch),wzMat(tx));
-  const ico=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),wzMat(iconTex(icon,col,256)));
+  const ico=new THREE.Mesh(new THREE.PlaneGeometry(.25,.25),wzMat(iconTex(icon,col,256)));
   const it=wzAdd(face,a,y,{k,l,col,set,cx:cvs.getContext("2d"),tx,delay:.05+i*.05,choice:1});
   ico.renderOrder=46;WZ.grp.add(ico);it.ico=ico;it.mats.push(ico.material);drawChoice(it)});
  const top=y0+ch/2,bot=y0-(rows-1)*(ch+gp)-ch/2,gw=Math.min(C,n)*(cw+gp);
@@ -593,7 +595,7 @@ function wzTick(){warmTick();
   it.mats.forEach(m=>m.opacity=a0);
   if(it.float)it.m.position.y+=Math.sin(t*1.4)*.03;
   if(it.btn)it.m.renderOrder=50;
-  if(it.ico){const f=Math.sin(t*1.3+it.a*9)*.012+.02*it.sl,ri=r-.08-.06*it.hv;it.ico.position.set(Math.sin(it.a)*ri,y+.06+f,-Math.cos(it.a)*ri);it.ico.rotation.set(0,-it.a+Math.sin(t*.9+it.y*5)*.12,Math.sin(t*.7+it.a*7)*.05);it.ico.scale.setScalar(sc*(1+.12*it.hv+.1*(on?1:0)+.25*pop*Math.sin(pop*PI)))}};
+  if(it.ico){const f=Math.sin(t*1.3+it.a*9)*.012+.02*it.sl,ri=r-.08-.06*it.hv;it.ico.position.set(Math.sin(it.a)*ri,y+.088+f,-Math.cos(it.a)*ri);it.ico.rotation.set(0,-it.a+Math.sin(t*.9+it.y*5)*.12,Math.sin(t*.7+it.a*7)*.05);it.ico.scale.setScalar(sc*(1+.12*it.hv+.1*(on?1:0)+.25*pop*Math.sin(pop*PI)))}};
  WZ.items.forEach(it=>upd(it,false));
  WZ.old=WZ.old.filter(it=>{upd(it,true);if(t-it.out>.4){WZ.grp.remove(it.m);if(it.ico)WZ.grp.remove(it.ico);it.mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()});it.m.geometry.dispose();return false}return true})}
 
