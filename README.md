@@ -50,7 +50,7 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 - Settings in `index.html`: `OPT_ACT` and `OPT_ENV` (key, label, short label, Lucide icon, colour), and `s` (activities) and `e` (landscape types) affinities in each destination of `D`.
 
 ## Travel board
-- Inside a landscape, “Add to board” (bottom left) takes you back to the living room: the landscape flies onto the travel board as a tilted polaroid, and the view turns to the board. The board stands in front of the bay window, opposite the cards.
+- Inside a landscape, “Add to board” (bottom left) takes you out of the landscape straight in front of the travel board: you step back through a window that now sits on the board, and it freezes into a tilted polaroid. The board stands in front of the bay window, opposite the cards.
 - Polaroids can be dragged to rearrange the board: a dragged photo lifts towards you, and settles back with a new slight tilt when released.
 - Tap a polaroid to enter its landscape: the card takes the polaroid's place and opens as usual; stepping back returns you to the board. Entering from a card works as before.
 - The board lives for the session (nothing is stored). Settings in `index.html`: `BD` (board size and position) and `SLOTS` (default photo places).

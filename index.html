@@ -711,10 +711,17 @@ function bdPolaroid(i){const d=D[i],c=document.createElement("canvas");c.width=5
  BD.g.add(sh,m);const sl=SLOTS[BD.items.length%4],tilt=(srand()-.5)*.18;
  const it={i,m,sh,x:sl[0],y:sl[1],tx:sl[0],ty:sl[1],lift:0,tilt,ttilt:tilt,op:0,opT:1,fly:null,drag:false};BD.items.push(it);return it}
 BD.has=i=>BD.items.find(o=>o.i===i);
-// from inside a landscape: leave, then the card turns into a polaroid that flies onto the board, and the view turns to the board
-BD.addFromWorld=function(){if(act<0||dir)return;const i=act;let it=BD.has(i);
- if(!it){it=bdPolaroid(i);it.op=0;it.opT=0}else if(cards[i].bdIn){back();return}
- BD.flyWait={it,i,isNew:it.opT===0};back();sfx("tick")};
+// from inside a landscape: the window you look through is carried onto the board (where the polaroid will sit),
+// so stepping back brings you out in front of the board; there the window freezes into the polaroid
+BD.addFromWorld=function(){if(act<0||dir)return;const i=act,c=cards[i];
+ if(c.bdIn){back();return}
+ let it=BD.has(i);if(!it)it=bdPolaroid(i);it.opT=0;it.op=0;it.tilt=it.ttilt=0;it.fly=null;
+ BD.g.updateMatrixWorld(true);const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());
+ // keep what you see unchanged while the window moves: turn the world by the same angle the card turns
+ const d=wrap(BD.a-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=BD.a;
+ c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.bdIn=true;c.fi=null;c.fo=null;
+ c.g.position.copy(c.bd.pos);c.g.rotation.y=-c.a;c.g.updateMatrixWorld(true);
+ back();sfx("tick")};
 BD.pick=function(nx,ny){if(!BD.g.visible)return null;cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);const h=rc.intersectObjects(BD.items.filter(o=>o.op>.5&&!o.fly).map(o=>o.m),false)[0];return h?BD.items.find(o=>o.m===h.object):null};
 BD.point=function(nx,ny){BD.g.updateMatrixWorld();V.set(0,0,1).applyQuaternion(BD.g.quaternion);BD.pl.setFromNormalAndCoplanarPoint(V,BD.g.position);
  cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);const q=new THREE.Vector3();if(!rc.ray.intersectPlane(BD.pl,q))return null;return BD.g.worldToLocal(q)};
@@ -725,10 +732,6 @@ BD.enter=function(it){const c=cards[it.i];if(act>=0||dir||BD.pending)return;
 function bdTick(){
  BD.g.visible=!WZ.on&&p<.97&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
  if(BD.pending&&t>=BD.pending.t){const i=BD.pending.i;BD.pending=null;cards[i].bdIn=true;go(i)}
- if(BD.flyWait&&act<0&&dir===0){const {it,i,isNew}=BD.flyWait;BD.flyWait=null;const c=cards[i];
-  if(isNew){c.g.updateMatrixWorld(true);const s=BD.g.worldToLocal(c.g.localToWorld(V.set(0,1.93,0)).clone());it.fly={t0:t,s,ry:wrap(BD.a-c.a)};it.opT=1}
-  else{it.pop=t}
-  by=cy+wrap(-BD.a-cy)}
  cards.forEach((c,i)=>{const it=BD.has(i);
   if(c.bdIn&&act<0&&dir===0){c.bdIn=false;c.bdx=t;c.fo=t;if(it){it.opT=1;it.ttilt=(srand()-.5)*.18}}
   if(c.bdx!=null&&t-c.bdx>.4){c.bd=null;c.bdx=null;c.fo=null;c.a=c.ta;c.fi=t}});
