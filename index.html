@@ -192,11 +192,14 @@ function layout(snap){
  const free=rank,n=free.length,ang=Array.from({length:n},(_,k)=>(k-(n-1)/2)*38*PI/180).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
  rank.forEach((ci,r)=>{cards[ci].rank=r});free.forEach((ci,r)=>{cards[ci].ta=ang[r]-slotOff;if(snap)cards[ci].a=cards[ci].ta});
  cards.forEach((c,i)=>drawLabel(c,sc[i]==null?null:Math.round(sc[i]*100)))}
-ACT.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.dataset.k=k;b.textContent=l;b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle("on");savePrefs();layout()};$("#top").appendChild(b)});
+ACT.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.dataset.k=k;b.textContent=l;b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);syncChips();savePrefs();layout()};$("#top").appendChild(b)});
+// clear the filters (activities and landscape types) and stay on the cards
+{const b=document.createElement("button");b.className="chip";b.id="clearf";b.innerHTML=ico("FilterX").replace("margin-right:8px","margin:0")||"✕";b.title="Clear the filters";b.setAttribute("aria-label","Clear the filters");b.style.padding="8px 12px";
+ b.onclick=()=>{if(!sel.size&&!envSel.size)return;sel.clear();envSel.clear();syncChips();layout();sfx("tick")};$("#top").appendChild(b)}
 {const b=document.createElement("button");b.className="chip";b.id="prefs";b.innerHTML=ico("RotateCcw").replace("margin-right:8px","margin:0")||"↺";b.title="Choose your activities and landscapes again";b.setAttribute("aria-label","Preferences");b.style.padding="8px 12px";b.onclick=()=>WZ.open(1);$("#top").appendChild(b)}
-function syncChips(){document.querySelectorAll("#top .chip[data-k]").forEach(b=>b.classList.toggle("on",sel.has(b.dataset.k)))}
+function syncChips(){document.querySelectorAll("#top .chip[data-k]").forEach(b=>b.classList.toggle("on",sel.has(b.dataset.k)));const cf=$("#clearf");if(cf)cf.style.opacity=sel.size||envSel.size?1:.4}
 function savePrefs(){}
-layout(true);
+syncChips();layout(true);
 
 /* ---------- Contrôles ---------- */
 let act=-1,p=0,dir=0,mx=0,my=0,by=0,bp=0,cy=0,cp=0,tgt=-1,t=0,last=performance.now(),mode="",wheelT=0,gy=0,gp=0,g0=null,gOn=false;
@@ -610,9 +613,9 @@ function wzBuild(step){
  wzAdd(new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),wzMat(wzButton(step===1?"Continue →":"Show landscapes →",true))),bd,byy,{btn:"next",delay:.55});
  if(step===1){
   // bubbles burst out from in front of you and scatter in a loose arc around you
-  const n=OPT_ACT.length,homes=OPT_ACT.map((_,i)=>{const row=i%3,col=Math.floor(i/3);return[(col-1)*1.02+(row===1?.5:0)-.25+(srand()-.5)*.25,1.32+(1-row)*.57+(srand()-.5)*.12]});
+  const n=OPT_ACT.length,homes=OPT_ACT.map((_,i)=>{const row=i%3,col=Math.floor(i/3);return[(col-1)*.84+(row===1?.42:0)-.21+(srand()-.5)*.2,1.36+(1-row)*.48+(srand()-.5)*.1]});
   OPT_ACT.forEach(([k,l,,icon,col],i)=>{
-   const s=.7+srand()*.12,cvs=document.createElement("canvas");cvs.width=512;cvs.height=600;const tx=new THREE.CanvasTexture(cvs);tx.anisotropy=4;
+   const s=.54+srand()*.08,cvs=document.createElement("canvas");cvs.width=512;cvs.height=600;const tx=new THREE.CanvasTexture(cvs);tx.anisotropy=4;
    const face=new THREE.Mesh(new THREE.PlaneGeometry(s,s*600/512),wzMat(tx));face.renderOrder=45;WZ.grp.add(face);
    const ico=new THREE.Mesh(new THREE.PlaneGeometry(s*.42,s*.42),wzMat(iconTex(icon,col,256)));ico.renderOrder=46;WZ.grp.add(ico);
    const it={m:face,ico,mats:[face.material,ico.material],k,l,col,set:WZ.act,cx:cvs.getContext("2d"),tx,choice:1,bubble:1,s,app:0,hv:0,delay:.05+i*.035,
@@ -672,7 +675,7 @@ function wzTick(){warmTick();
    A.u-=nu*push*wa/ws;A.y-=ny*push*wa/ws;C.u+=nu*push*wb/ws;C.y+=ny*push*wb/ws;
    // pushed bubbles settle where they were pushed (their home follows a little)
    A.hu-=nu*push*wa/ws*.5;A.hy-=ny*push*wa/ws*.5;C.hu+=nu*push*wb/ws*.5;C.hy+=ny*push*wb/ws*.5}}
- B.forEach(it=>{it.hy=Math.max(.72,Math.min(1.95,it.hy));it.hu=Math.max(-4.2,Math.min(4.2,it.hu))});
+ B.forEach(it=>{it.hy=Math.max(.85,Math.min(1.9,it.hy));it.hu=Math.max(-4.2,Math.min(4.2,it.hu))});
  const upd=(it,gone)=>{
   const a0=gone?1-sm((t-it.out)/.35):sm((t-WZ.t0-it.delay)/.5);it.app=a0;
   const hv=!gone&&it===WZ.hov?1:0;const was=it.hv>.5;it.hv+=(hv-it.hv)*.2;if(it.bubble&&was!==(it.hv>.5))drawChoice(it);
