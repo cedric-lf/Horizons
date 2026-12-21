@@ -520,9 +520,9 @@ cards.forEach(c=>{const d=c.d;c.sun=panoDir(d.sun,d.x0,d.W);c.flare=sunFlare(d.f
   const top=panoDir([(xa+xb)/2,yt],d.x0,d.W).multiplyScalar(Dd).add(EYE);c.steam=steam(FT,pts,(top.y-pts[4].y)*1.3,{n:150,a:.6});c.poi.add(c.steam)}});
 const SW=new THREE.Vector3(),QW=new THREE.Quaternion();
 function lightFX(dt){
- const H=renderer.getDrawingBufferSize(new THREE.Vector2()).y,ru=roomDust.material.uniforms,lit=1-sm(p/.6);
+ const H=renderer.getDrawingBufferSize(new THREE.Vector2()).y,ru=roomDust.material.uniforms,lit=1-sm(p/.28);
  FT.value=t;roomDust.position.copy(cam.position).sub(EYE);ru.uT.value=t;ru.uH.value=H;ru.uA.value=.9*lit;roomDust.visible=lit>.01;
- roomFire.object.visible=room.visible;if(room.visible)roomFire.update(cam,H,t);roomFlare.update(cam,ROOM_SUN,(act<0||p<.4?(AR.on?0:1)*lit:0)*(BD.items.length?.55:1));
+ roomFire.object.visible=room.visible;if(room.visible)roomFire.update(cam,H,t);roomFlare.update(cam,ROOM_SUN,(AR.on?0:1)*lit*(BD.items.length?.55:1));
  cards.forEach((c,i)=>{const on=i===act,a=on?sm((p-.8)/.2):0,u=c.dust.material.uniforms;
   u.uT.value=t;u.uH.value=H;u.uA.value=.9*a;if(c.fire&&on&&c.poi.visible)c.fire.update(cam,H,t);if(c.birds&&on)c.birds.update(t,a);if(c.stars)c.stars.update(t,on?a:0,cam,H);if(c.smoke)c.smoke.forEach(m2=>{m2.material.uniforms.uH.value=H;m2.material.uniforms.uA.value=a});if(c.steam){c.steam.material.uniforms.uH.value=H;c.steam.material.uniforms.uA.value=a}
   c.poi.getWorldQuaternion(QW);SW.copy(c.sun).applyQuaternion(QW);u.uSun.value.copy(SW);
@@ -708,14 +708,22 @@ function bdPolaroid(i){const d=D[i],c=document.createElement("canvas");c.width=5
  paint(null);const im=new Image();im.onload=()=>paint(im);im.src=IMG[d.img];
  const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.08),new THREE.MeshBasicMaterial({map:T,transparent:true,depthTest:false,depthWrite:false,opacity:0}));m.renderOrder=36;
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.22),new THREE.MeshBasicMaterial({map:bdShadow,transparent:true,depthTest:false,depthWrite:false,opacity:0}));sh.renderOrder=35;
- BD.g.add(sh,m);const sl=SLOTS[BD.items.length%4],tilt=(srand()-.5)*.18;
+ BD.g.add(sh,m);const sl=bdFreeSlot(),tilt=(srand()-.5)*.18;
  const it={i,m,sh,x:sl[0],y:sl[1],tx:sl[0],ty:sl[1],lift:0,tilt,ttilt:tilt,op:0,opT:1,fly:null,drag:false};BD.items.push(it);return it}
 BD.has=i=>BD.items.find(o=>o.i===i);
 // from inside a landscape: the window you look through is carried onto the board (where the polaroid will sit),
 // so stepping back brings you out in front of the board; there the window freezes into the polaroid
+function bdFreeSlot(){for(const sl of SLOTS)if(BD.items.every(o=>Math.hypot(o.x-sl[0],o.y-sl[1])>.45))return sl;return SLOTS[BD.items.length%4]}
+// "On your board" inside a landscape: take it off the board (you stay in the landscape; if you came from the board, you will leave through its card)
+BD.remove=function(i){const it=BD.has(i);if(!it)return;BD.items.splice(BD.items.indexOf(it),1);
+ [it.m,it.sh].forEach(o=>{BD.g.remove(o);o.geometry.dispose();if(o.material.map&&o!==it.sh)o.material.map.dispose();o.material.dispose()});
+ const c=cards[i];if(act===i&&c.bd){const d=wrap(c.ta-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=c.ta;c.bd=null;c.bdIn=false;c.bdx=null}
+ addbLabel();sfx("tick")};
+// from inside a landscape: the window you look through is carried onto the board (where the polaroid will sit),
+// so stepping back brings you out in front of the board; there the window freezes into the polaroid
 BD.addFromWorld=function(){if(act<0||dir)return;const i=act,c=cards[i];
- if(c.bdIn){back();return}
- let it=BD.has(i);if(!it)it=bdPolaroid(i);it.opT=0;it.op=0;it.tilt=it.ttilt=0;it.fly=null;
+ if(BD.has(i)){BD.remove(i);return}
+ const it=bdPolaroid(i);it.opT=0;it.op=0;it.tilt=it.ttilt=0;it.fly=null;
  BD.g.updateMatrixWorld(true);const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());
  // keep what you see unchanged while the window moves: turn the world by the same angle the card turns
  const d=wrap(BD.a-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=BD.a;
@@ -730,7 +738,7 @@ BD.enter=function(it){const c=cards[it.i];if(act>=0||dir||BD.pending)return;
  const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.a=BD.a;c.fi=null;c.fo=null;
  it.opT=0;it.ttilt=0;BD.pending={i:it.i,t:t+.45};sfx("tick")};
 function bdTick(){
- BD.g.visible=!WZ.on&&p<.97&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
+ BD.g.visible=!WZ.on&&p<.58&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
  if(BD.pending&&t>=BD.pending.t){const i=BD.pending.i;BD.pending=null;cards[i].bdIn=true;go(i)}
  cards.forEach((c,i)=>{const it=BD.has(i);
   if(c.bdIn&&act<0&&dir===0){c.bdIn=false;c.bdx=t;if(it){it.opT=1;it.ttilt=(srand()-.5)*.18}}
@@ -743,10 +751,12 @@ function bdTick(){
   const pop=it.pop?Math.max(0,1-(t-it.pop)/.5):0;
   z+=.16*it.lift;sc*=1+.06*it.lift+.08*Math.sin(pop*PI);
   it.m.position.set(x,BD.cy+y,z);it.m.rotation.set(0,ry,it.tilt);it.m.scale.setScalar(sc);it.m.material.opacity=it.op;it.m.renderOrder=it.drag?38:36;
-  it.sh.position.set(x+.025+.07*it.lift,BD.cy+y-.03-.07*it.lift,z-.01);it.sh.rotation.copy(it.m.rotation);it.sh.scale.setScalar(sc*(1+.08*it.lift));it.sh.material.opacity=it.op*(it.fly?0:.5-.2*it.lift);it.sh.renderOrder=it.drag?37:35})}
+  it.sh.position.set(x+.025+.07*it.lift,BD.cy+y-.03-.07*it.lift,z-.01);it.sh.rotation.copy(it.m.rotation);it.sh.scale.setScalar(sc*(1+.08*it.lift));it.sh.material.opacity=it.op*(it.fly?0:.5-.2*it.lift);it.sh.renderOrder=it.drag?37:35;
+  // photos never draw inside a landscape window (stencil 0 = room), except the one turning into / out of that window
+  const own=!!cards[it.i].bd;[it.m.material,it.sh.material].forEach(m=>{m.stencilWrite=!own;m.stencilRef=0;m.stencilFunc=THREE.EqualStencilFunc;m.stencilZPass=THREE.KeepStencilOp;m.stencilFail=THREE.KeepStencilOp;m.stencilZFail=THREE.KeepStencilOp})})}
 // "Add to board" button inside a landscape
 $("#addb").onclick=()=>BD.addFromWorld();
-function addbLabel(){const on=act>=0&&BD.has(act);$("#addb").innerHTML=(ico(on?"Check":"Pin")||"")+(on?"On your board":"Add to board")}
+function addbLabel(){const on=act>=0&&BD.has(act);$("#addb").innerHTML=(ico(on?"Check":"Pin")||"")+(on?"On your board":"Add to board");$("#addb").title=on?"Remove from your board":"Add to your travel board"}
 
 /* ---------- Headset mode: gaze reticle, look at something for 2 s to select it (a tap still works) ---------- */
 const GZ={key:null,t0:0,done:false,DW:2};

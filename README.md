@@ -52,6 +52,7 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 ## Travel board
 - Inside a landscape, “Add to board” (bottom left) takes you out of the landscape straight in front of the travel board: you step back through a window that now sits on the board, and it freezes into a tilted polaroid. The board stands in front of the bay window, opposite the cards.
 - Polaroids can be dragged to rearrange the board: a dragged photo lifts towards you, and settles back with a new slight tilt when released.
+- Inside a landscape that is already on the board, the button reads “On your board”: tap it to take the landscape off the board (if you came from the board, you will then leave through its card).
 - Tap a polaroid to enter its landscape: the card takes the polaroid's place and opens as usual; stepping back returns you to the board. Entering from a card works as before.
 - The board lives for the session (nothing is stored). Settings in `index.html`: `BD` (board size and position) and `SLOTS` (default photo places).
 
