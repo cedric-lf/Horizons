@@ -745,7 +745,9 @@ function bdTick(){
  BD.g.visible=!WZ.on&&p<.58&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
  if(BD.pending&&t>=BD.pending.t&&Math.abs(BD.pending.it.tilt)<.01){const it=BD.pending.it,c=cards[it.i];BD.pending=null;
   const sp=c.wd.g.children[0],K=sp.rotation.y-c.poi.rotation.y;sp.rotation.y=c.tw.sp.rotation.y;c.poi.rotation.y=sp.rotation.y-K;
-  c.a=BD.a;c.bd=true;BD.g.updateMatrixWorld(true);bdPos(it,c.g.position);c.g.rotation.y=-c.a;c.tw.g.visible=false;go(it.i)}
+  c.a=BD.a;c.bd=true;BD.g.updateMatrixWorld(true);bdPos(it,c.g.position);c.g.rotation.y=-c.a;c.tw.g.visible=false;
+  // same frame: the window takes the photo's size and dress at once (no card frame, label or floor shadow)
+  c.win.scale.setScalar(KS);c.win.rotation.z=it.tilt;c.fr.visible=false;c.lab.material.opacity=0;c.g.children[0].material.opacity=0;c.wd.g.scale.setScalar(.07);c.g.updateMatrixWorld(true);go(it.i)}
  // back out in front of the board: the twin takes over again, the card returns to its place among the cards
  cards.forEach((c,i)=>{if(c.bd&&act<0&&dir===0&&!BD.pending){const it=BD.has(i);if(it){c.tw.sp.rotation.y=c.wd.g.children[0].rotation.y;c.tw.g.visible=true;it.ttilt=(srand()-.5)*.18}
   c.bd=false;c.a=c.ta;c.g.position.set(Math.sin(c.a)*R,0,-Math.cos(c.a)*R);c.g.rotation.y=-c.a}});
