@@ -214,8 +214,8 @@ cvn.addEventListener("pointermove",e=>{
 cvn.addEventListener("pointerup",e=>{
  if(BD.drag){const d=BD.drag;BD.drag=null;if(d.m<=6)BD.enter(d.it);else{d.it.drag=false;d.it.ttilt=(srand()-.5)*.18;sfx("tick")}down=null;return}
  if(WZ.drag){const d=WZ.drag;WZ.drag=null;if(d.m<=6)WZ.click(d.it);else sfx("tick");down=null;return}
- if(WZ.on){if(down&&down.m<6)WZ.click(VR.on?WZ.pick(0,0):WZ.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1));down=null;return}
- if(VR.on){if(down&&down.m<6){const bh=act<0?BD.pick(0,0):null;if(bh)BD.enter(bh);else if(act<0)go(tgt);else if(p>.95)back()}down=null;return}
+ if(WZ.on){if(down&&down.m<6){if(VR.on)GZ.done=true;}if(down&&down.m<6)WZ.click(VR.on?WZ.pick(0,0):WZ.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1));down=null;return}
+ if(VR.on){if(down&&down.m<6){GZ.done=true;const bh=act<0?BD.pick(0,0):null;if(bh)BD.enter(bh);else if(act<0)go(tgt);else if(p>.95)back()}down=null;return}
  if(down&&down.m<6){cam.updateMatrixWorld();rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
   if(act<0){const h=rc.intersectObjects(cards.flatMap(c=>[c.win,...c.fp.children]),false)[0];if(h){const j=h.object.userData.i;if(h.object===cards[j].win||j===tgt)go(j)}}
   else if(p>.95&&!aligning){if(rc.intersectObjects(cards[act].bk.children,false)[0])back()}}
@@ -695,9 +695,9 @@ BD.g.position.set(Math.sin(BD.a)*R,0,-Math.cos(BD.a)*R);BD.g.rotation.y=-BD.a;sc
 {const tx=cv(1520,920,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,48);x.fillStyle="rgba(16,20,30,.3)";x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.38)";x.stroke();
   x.fillStyle="rgba(255,255,255,.9)";x.font="600 44px -apple-system,Segoe UI,sans-serif";x.fillText("My travel board",56,92);
   x.fillStyle="rgba(255,255,255,.12)";for(let i=0;i<24;i++)for(let j=0;j<13;j++){x.beginPath();x.arc(70+i*60,150+j*60,2.2,0,PI*2);x.fill()}});
- BD.panel=new THREE.Mesh(new THREE.PlaneGeometry(BD.W,BD.H),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));BD.panel.position.y=BD.cy;BD.panel.renderOrder=33;BD.g.add(BD.panel);
+ BD.panel=new THREE.Mesh(new THREE.PlaneGeometry(BD.W,BD.H),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));BD.panel.position.y=BD.cy;BD.panel.renderOrder=3;BD.g.add(BD.panel);
  BD.empty=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.3),new THREE.MeshBasicMaterial({map:cv(1280,160,(x,w,h)=>{x.textAlign="center";x.fillStyle="rgba(255,255,255,.8)";x.font="500 50px -apple-system,Segoe UI,sans-serif";x.fillText("Add landscapes here from inside a destination",w/2,95)}),transparent:true,depthTest:false,depthWrite:false}));
- BD.empty.position.y=BD.cy;BD.empty.renderOrder=34;BD.g.add(BD.empty)}
+ BD.empty.position.y=BD.cy;BD.empty.renderOrder=4;BD.g.add(BD.empty)}
 const bdShadow=cv(256,420,(x,w,h)=>{x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26;x.fillStyle="rgba(0,0,0,.5)";x.fillRect(38,38,w-76,h-76)});
 const SLOTS=[[-1.32,.02],[-.45,-.06],[.44,.05],[1.32,-.03]];
 function bdPolaroid(i){const d=D[i],c=document.createElement("canvas");c.width=500;c.height=900;const x=c.getContext("2d"),T=new THREE.CanvasTexture(c);T.anisotropy=4;
@@ -727,15 +727,15 @@ BD.point=function(nx,ny){BD.g.updateMatrixWorld();V.set(0,0,1).applyQuaternion(B
  cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);const q=new THREE.Vector3();if(!rc.ray.intersectPlane(BD.pl,q))return null;return BD.g.worldToLocal(q)};
 // entering from the board: the card takes the polaroid's place (same size), then the usual way in
 BD.enter=function(it){const c=cards[it.i];if(act>=0||dir||BD.pending)return;
- const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.a=BD.a;c.fi=t;c.fo=null;
+ const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.a=BD.a;c.fi=null;c.fo=null;
  it.opT=0;it.ttilt=0;BD.pending={i:it.i,t:t+.45};sfx("tick")};
 function bdTick(){
  BD.g.visible=!WZ.on&&p<.97&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
  if(BD.pending&&t>=BD.pending.t){const i=BD.pending.i;BD.pending=null;cards[i].bdIn=true;go(i)}
  cards.forEach((c,i)=>{const it=BD.has(i);
-  if(c.bdIn&&act<0&&dir===0){c.bdIn=false;c.bdx=t;c.fo=t;if(it){it.opT=1;it.ttilt=(srand()-.5)*.18}}
-  if(c.bdx!=null&&t-c.bdx>.4){c.bd=null;c.bdx=null;c.fo=null;c.a=c.ta;c.fi=t}});
- BD.items.forEach(it=>{it.op+=(it.opT-it.op)*.15;
+  if(c.bdIn&&act<0&&dir===0){c.bdIn=false;c.bdx=t;if(it){it.opT=1;it.ttilt=(srand()-.5)*.18}}
+  if(c.bdx!=null&&t-c.bdx>.5&&(!it||it.op>.97)){c.bd=null;c.bdx=null;c.fo=null;c.a=c.ta;c.fi=t}});
+ BD.items.forEach(it=>{it.op+=(it.opT-it.op)*.2;if(Math.abs(it.opT-it.op)<.01)it.op=it.opT;
   let x=it.x,y=it.y,z=.02,sc=1,ry=0;
   if(it.fly){const k=sm((t-it.fly.t0)/1.4),u=1-k;x=it.fly.s.x*u+it.x*k;y=(it.fly.s.y-BD.cy-PH/KS)*u+it.y*k;z=it.fly.s.z*u+(.02+.25*Math.sin(k*PI))*k;sc=(1/KS)*u+k;ry=it.fly.ry*u;it.op=Math.min(1,(t-it.fly.t0)/.3);if(k>=1)it.fly=null}
   else{if(it.drag){it.x+=(it.tx-it.x)*.35;it.y+=(it.ty-it.y)*.35}x=it.x;y=it.y}
@@ -747,6 +747,26 @@ function bdTick(){
 // "Add to board" button inside a landscape
 $("#addb").onclick=()=>BD.addFromWorld();
 function addbLabel(){const on=act>=0&&BD.has(act);$("#addb").innerHTML=(ico(on?"Check":"Pin")||"")+(on?"On your board":"Add to board")}
+
+/* ---------- Headset mode: gaze reticle, look at something for 2 s to select it (a tap still works) ---------- */
+const GZ={key:null,t0:0,done:false,DW:2};
+GZ.mat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uP:{value:0},uH:{value:0}},
+ vertexShader:"varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+ fragmentShader:"uniform float uP,uH;varying vec2 vU;void main(){float r=length(vU),a=atan(vU.x,vU.y)/6.2832+.5;float dot=1.-smoothstep(.13,.17,r)*1.;float ring=smoothstep(.62,.66,r)*(1.-smoothstep(.86,.9,r));float base=ring*.28*uH,prog=ring*step(a,uP)*.95;float al=max(max(dot*.95,base),prog);gl_FragColor=vec4(vec3(1.),al);}"});
+GZ.m=new THREE.Mesh(new THREE.PlaneGeometry(.11,.11),GZ.mat);GZ.m.renderOrder=400;GZ.m.visible=false;scene.add(GZ.m);
+function gazeTarget(){
+ if(dir)return null;
+ if(WZ.on){const h=WZ.pick(0,0);return h?{key:"w"+WZ.items.indexOf(h)+(h.k||h.btn),run:()=>WZ.click(h)}:null}
+ if(act>=0){return p>=.999&&cp<-.55?{key:"back",run:back}:null}
+ const b=BD.pick(0,0);if(b)return{key:"b"+b.i,run:()=>BD.enter(b)};
+ return tgt>=0?{key:"c"+tgt,run:()=>go(tgt)}:null}
+function gazeTick(){GZ.m.visible=VR.on;if(!VR.on){GZ.key=null;return}
+ cam.getWorldDirection(V);GZ.m.position.copy(cam.position).addScaledVector(V,1.2);GZ.m.quaternion.copy(cam.quaternion);
+ const g=gazeTarget(),k=g?g.key:null;
+ if(k!==GZ.key){GZ.key=k;GZ.t0=t;GZ.done=false}
+ const pr=g&&!GZ.done?Math.min(1,(t-GZ.t0)/GZ.DW):0;GZ.mat.uniforms.uP.value=pr;GZ.mat.uniforms.uH.value+=((g?1:0)-GZ.mat.uniforms.uH.value)*.2;
+ GZ.m.scale.setScalar(1+.35*GZ.mat.uniforms.uH.value);
+ if(g&&!GZ.done&&pr>=1){GZ.done=true;g.run()}}
 
 /* ---------- Boucle ---------- */
 function tick(now){
@@ -782,7 +802,7 @@ function tick(now){
  });
  room.visible=p<.97&&!AR.on;
  cam.fov=(cam.aspect<1?78:62)+(cam.aspect<1?16:17)*sm(p);cam.updateProjectionMatrix();
- wzTick();bdTick();lightFX(dt);audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
+ wzTick();bdTick();gazeTick();lightFX(dt);audioTick();hud();if(VR.on)renderVR();else renderer.render(scene,cam);requestAnimationFrame(tick)}
 WZ.open(0);
 requestAnimationFrame(tick);
 </script></body></html>

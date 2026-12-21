@@ -54,3 +54,7 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 - Polaroids can be dragged to rearrange the board: a dragged photo lifts towards you, and settles back with a new slight tilt when released.
 - Tap a polaroid to enter its landscape: the card takes the polaroid's place and opens as usual; stepping back returns you to the board. Entering from a card works as before.
 - The board lives for the session (nothing is stored). Settings in `index.html`: `BD` (board size and position) and `SLOTS` (default photo places).
+
+## Headset mode (gaze)
+- A small reticle sits in the middle of the view. Look at a card, a polaroid, a wizard bubble, a hologram or a wizard button: a ring fills up in 2 s, then it is selected (entered, ticked or pressed). Inside a landscape, look down at the “Step back” footprints for 2 s to leave. A tap on the screen still selects at once.
+- To select the same thing again, look away and back. The dwell time is `GZ.DW` in `index.html`.
