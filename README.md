@@ -50,10 +50,10 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 - Settings in `index.html`: `OPT_ACT` and `OPT_ENV` (key, label, short label, Lucide icon, colour), and `s` (activities) and `e` (landscape types) affinities in each destination of `D`.
 
 ## Travel board
-- Inside a landscape, “Add to board” (bottom left) moves that landscape's window onto the travel board and takes you out of the landscape straight in front of the board. The board stands in front of the bay window, opposite the cards; the window becomes a small tilted polaroid (white paper frame, handwritten name) and leaves the row of cards, which close up.
-- A board photo is the landscape's own window (with its parallax), so going in and out of it is exactly the same transition as with the cards; stepping back from a landscape entered on the board returns you to the board.
+- Inside a landscape, “Add to board” (bottom left) carries that landscape's window onto the travel board and takes you out of the landscape straight in front of the board. The board stands in front of the bay window, opposite the cards; there the window becomes a small tilted polaroid (white paper frame, handwritten name, with its parallax). The card stays among the cards.
+- A board photo is a twin of the landscape's window. To go in, the real window takes the twin's exact place (an invisible swap), then it is exactly the same transition as with the cards; stepping back from a landscape entered on the board returns you to the board.
 - Drag a photo to rearrange the board: it lifts towards you and comes on top, and settles back with a new slight tilt when released. Tap it to enter.
-- Inside a landscape that is on the board, the button reads “On your board”: tap it to take the landscape off the board; it goes back among the cards and you leave through its card.
+- Inside a landscape that is on the board, the button reads “On your board”: tap it to take the landscape off the board (if you came from the board, you leave through its card).
 - The board lives for the session (nothing is stored). Settings in `index.html`: `BD` (board size and position), `SLOTS` (default photo places), `KS` (photo size).
 
 ## Headset mode (gaze)
