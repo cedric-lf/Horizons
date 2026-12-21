@@ -189,7 +189,8 @@ function score(d){const av=(set,m)=>{let v=0;set.forEach(k=>v+=m[k]||0);return v
 function layout(snap){
  const sc=cards.map(c=>score(c.d));
  const rank=cards.map((_,i)=>i).sort((a,b)=>(sc[b]??.5)-(sc[a]??.5));
- rank.forEach((ci,r)=>{cards[ci].ta=SLOT[ORDER[r]]-slotOff;cards[ci].rank=r;if(snap)cards[ci].a=cards[ci].ta});
+ const free=rank.filter(ci=>!cards[ci].bd),n=free.length,ang=Array.from({length:n},(_,k)=>(k-(n-1)/2)*38*PI/180).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
+ rank.forEach((ci,r)=>{cards[ci].rank=r});free.forEach((ci,r)=>{cards[ci].ta=ang[r]-slotOff;if(snap)cards[ci].a=cards[ci].ta});
  cards.forEach((c,i)=>drawLabel(c,sc[i]==null?null:Math.round(sc[i]*100)))}
 ACT.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.dataset.k=k;b.textContent=l;b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle("on");savePrefs();layout()};$("#top").appendChild(b)});
 {const b=document.createElement("button");b.className="chip";b.id="prefs";b.innerHTML=ico("RotateCcw").replace("margin-right:8px","margin:0")||"↺";b.title="Choose your activities and landscapes again";b.setAttribute("aria-label","Preferences");b.style.padding="8px 12px";b.onclick=()=>WZ.open(1);$("#top").appendChild(b)}
@@ -204,7 +205,7 @@ function go(i){if(act<0&&dir===0&&i>=0){cards[i].f0=cy;act=i;dir=1;sfx("whoosh",
 let aligning=false;
 function back(){if(act<0||dir<0)return;if(p>=.58){const c=cards[act],u=wrap(cy+c.a);c.wd.g.children[0].rotation.y-=u;c.poi.rotation.y-=u;by-=u;cy-=u;c.f0=-c.a;by-=mx*(kk-.7);kk=.7}dir=-1;sfx("whoosh",-1)}
 let down=null;
-cvn.addEventListener("pointerdown",e=>{if(!WZ.on&&!VR.on&&act<0&&!dir){const h=BD.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);if(h){const q=BD.point(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);BD.drag={it:h,m:0,x:e.clientX,y:e.clientY,ox:q?h.x-q.x:0,oy:q?h.y-(q.y-BD.cy):0};cvn.setPointerCapture(e.pointerId);return}}
+cvn.addEventListener("pointerdown",e=>{if(!WZ.on&&!VR.on&&act<0&&!dir){const h=BD.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);if(h){const q=BD.point(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);BD.drag={it:h,m:0,x:e.clientX,y:e.clientY,ox:q?h.x-q.x:0,oy:q?h.y-(q.y-BD.cy):0};BD.toTop(h);cvn.setPointerCapture(e.pointerId);return}}
  if(WZ.on&&!VR.on){const h=WZ.pick(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);if(h&&h.bubble){WZ.drag={it:h,m:0,x:e.clientX,y:e.clientY,tu:h.u,ty:h.y};cvn.setPointerCapture(e.pointerId);return}}down={x:e.clientX,y:e.clientY,m:0};cvn.setPointerCapture(e.pointerId)});
 cvn.addEventListener("pointermove",e=>{
  if(e.pointerType==="mouse"){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}
@@ -688,72 +689,64 @@ function wzTick(){warmTick();
  WZ.items.forEach(it=>upd(it,false));
  WZ.old=WZ.old.filter(it=>{upd(it,true);if(t-it.out>.4){[it.m,it.ico,it.dio,it.lab].forEach(o=>{if(!o)return;WZ.grp.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material&&q.material.map)q.material.map.dispose();if(q.material)q.material.dispose()})});return false}return true})}
 
-/* ---------- Travel board: polaroids of favourite landscapes, in front of the bay window ---------- */
-const KS=.352,PH=.0642;// photo size relative to a card window; photo centre above the polaroid centre
-const BD={a:wrap((1115-150)/1774*2*PI),g:new THREE.Group(),items:[],drag:null,W:3.8,H:2.3,cy:1.72,pending:null,flyWait:null,pl:new THREE.Plane()};
+/* ---------- Travel board: the landscape windows themselves, dressed as polaroids, in front of the bay window ---------- */
+// A landscape on the board is its own card window (same portal, same way in and out), shown small in a white paper frame and slightly tilted.
+const KS=.352,PH=.0642;// window size on the board (relative to a card window); window centre above the paper centre
+const BD={a:wrap((1115-150)/1774*2*PI),g:new THREE.Group(),items:[],drag:null,W:3.8,H:2.3,cy:1.72,pending:null,pl:new THREE.Plane(),wasAct:-1};
 BD.g.position.set(Math.sin(BD.a)*R,0,-Math.cos(BD.a)*R);BD.g.rotation.y=-BD.a;scene.add(BD.g);
 {const tx=cv(1520,920,(x,w,h)=>{x.beginPath();x.roundRect(6,6,w-12,h-12,48);x.fillStyle="rgba(16,20,30,.3)";x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.38)";x.stroke();
   x.fillStyle="rgba(255,255,255,.9)";x.font="600 44px -apple-system,Segoe UI,sans-serif";x.fillText("My travel board",56,92);
   x.fillStyle="rgba(255,255,255,.12)";for(let i=0;i<24;i++)for(let j=0;j<13;j++){x.beginPath();x.arc(70+i*60,150+j*60,2.2,0,PI*2);x.fill()}});
- BD.panel=new THREE.Mesh(new THREE.PlaneGeometry(BD.W,BD.H),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));BD.panel.position.y=BD.cy;BD.panel.renderOrder=3;BD.g.add(BD.panel);
+ BD.panel=new THREE.Mesh(new THREE.PlaneGeometry(BD.W,BD.H),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));BD.panel.position.y=BD.cy;BD.panel.renderOrder=1;BD.g.add(BD.panel);
  BD.empty=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.3),new THREE.MeshBasicMaterial({map:cv(1280,160,(x,w,h)=>{x.textAlign="center";x.fillStyle="rgba(255,255,255,.8)";x.font="500 50px -apple-system,Segoe UI,sans-serif";x.fillText("Add landscapes here from inside a destination",w/2,95)}),transparent:true,depthTest:false,depthWrite:false}));
- BD.empty.position.y=BD.cy;BD.empty.renderOrder=4;BD.g.add(BD.empty)}
+ BD.empty.position.y=BD.cy;BD.empty.renderOrder=1;BD.g.add(BD.empty)}
 const bdShadow=cv(256,420,(x,w,h)=>{x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26;x.fillStyle="rgba(0,0,0,.5)";x.fillRect(38,38,w-76,h-76)});
 const SLOTS=[[-1.32,.02],[-.45,-.06],[.44,.05],[1.32,-.03]];
-function bdPolaroid(i){const d=D[i],c=document.createElement("canvas");c.width=500;c.height=900;const x=c.getContext("2d"),T=new THREE.CanvasTexture(c);T.anisotropy=4;
- const paint=im=>{x.fillStyle="#f6f3ec";x.fillRect(0,0,500,900);const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(0,0,0,.06)");x.fillStyle=g;x.fillRect(0,0,500,900);
-  x.fillStyle="#222";x.fillRect(30,30,440,733);
-  if(im){const W=im.naturalWidth,H=im.naturalHeight,cw=W*.2,ch=cw*5/3,cx=d.x0/d.W*W;x.drawImage(im,cx-cw/2,H*.53-ch/2,cw,ch,30,30,440,733)}
-  x.fillStyle="#2b2b2b";x.textAlign="center";x.font="44px 'Bradley Hand','Segoe Print','Marker Felt','Comic Sans MS',cursive";x.fillText(d.n,250,840);T.needsUpdate=true};
- paint(null);const im=new Image();im.onload=()=>paint(im);im.src=IMG[d.img];
- const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.08),new THREE.MeshBasicMaterial({map:T,transparent:true,depthTest:false,depthWrite:false,opacity:0}));m.renderOrder=36;
- const sh=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.22),new THREE.MeshBasicMaterial({map:bdShadow,transparent:true,depthTest:false,depthWrite:false,opacity:0}));sh.renderOrder=35;
- BD.g.add(sh,m);const sl=bdFreeSlot(),tilt=(srand()-.5)*.18;
- const it={i,m,sh,x:sl[0],y:sl[1],tx:sl[0],ty:sl[1],lift:0,tilt,ttilt:tilt,op:0,opT:1,fly:null,drag:false};BD.items.push(it);return it}
-BD.has=i=>BD.items.find(o=>o.i===i);
-// from inside a landscape: the window you look through is carried onto the board (where the polaroid will sit),
-// so stepping back brings you out in front of the board; there the window freezes into the polaroid
+// the paper frame (drawn under the window: the landscape shows through the window, the paper around it), and its shadow
+cards.forEach(c=>{const d=c.d,cvs=document.createElement("canvas");cvs.width=500;cvs.height=900;const x=cvs.getContext("2d"),T=new THREE.CanvasTexture(cvs);T.anisotropy=4;
+ x.fillStyle="#f6f3ec";x.fillRect(0,0,500,900);const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,"rgba(255,255,255,.5)");g.addColorStop(1,"rgba(0,0,0,.06)");x.fillStyle=g;x.fillRect(0,0,500,900);
+ x.fillStyle="#2b2b2b";x.textAlign="center";x.font="44px 'Bradley Hand','Segoe Print','Marker Felt','Comic Sans MS',cursive";x.fillText(d.n,250,840);
+ const piv=new THREE.Group();piv.position.y=1.93;c.g.add(piv);
+ c.paper=new THREE.Mesh(new THREE.PlaneGeometry(.6/KS,1.08/KS),new THREE.MeshBasicMaterial({map:T,transparent:true,depthTest:false,depthWrite:false,opacity:0,stencilWrite:true,stencilRef:0,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp}));c.paper.position.y=-PH/KS;c.paper.renderOrder=3;
+ c.pshadow=new THREE.Mesh(new THREE.PlaneGeometry(.74/KS,1.22/KS),new THREE.MeshBasicMaterial({map:bdShadow,transparent:true,depthTest:false,depthWrite:false,opacity:0}));c.pshadow.renderOrder=2;
+ piv.add(c.pshadow,c.paper);c.piv=piv;c.paper.visible=c.pshadow.visible=false});
 function bdFreeSlot(){for(const sl of SLOTS)if(BD.items.every(o=>Math.hypot(o.x-sl[0],o.y-sl[1])>.45))return sl;return SLOTS[BD.items.length%4]}
-// "On your board" inside a landscape: take it off the board (you stay in the landscape; if you came from the board, you will leave through its card)
-BD.remove=function(i){const it=BD.has(i);if(!it)return;BD.items.splice(BD.items.indexOf(it),1);
- [it.m,it.sh].forEach(o=>{BD.g.remove(o);o.geometry.dispose();if(o.material.map&&o!==it.sh)o.material.map.dispose();o.material.dispose()});
- const c=cards[i];if(act===i&&c.bd){const d=wrap(c.ta-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=c.ta;c.bd=null;c.bdIn=false;c.bdx=null}
- addbLabel();sfx("tick")};
-// from inside a landscape: the window you look through is carried onto the board (where the polaroid will sit),
-// so stepping back brings you out in front of the board; there the window freezes into the polaroid
+BD.has=i=>BD.items.find(o=>o.i===i);
+// where a board window sits (card group position, in world space)
+function bdPos(it,out){return BD.g.localToWorld(out.set(it.x,BD.cy+it.y+PH,.02+.16*it.lift)).sub(V.set(0,1.93,0))}
+// inside a landscape, "Add to board": the window you look through is carried onto the board, then you step back out in front of the board
 BD.addFromWorld=function(){if(act<0||dir)return;const i=act,c=cards[i];
  if(BD.has(i)){BD.remove(i);return}
- const it=bdPolaroid(i);it.opT=0;it.op=0;it.tilt=it.ttilt=0;it.fly=null;
- BD.g.updateMatrixWorld(true);const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());
- // keep what you see unchanged while the window moves: turn the world by the same angle the card turns
- const d=wrap(BD.a-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=BD.a;
- c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.bdIn=true;c.fi=null;c.fo=null;
- c.g.position.copy(c.bd.pos);c.g.rotation.y=-c.a;c.g.updateMatrixWorld(true);
- back();sfx("tick")};
-BD.pick=function(nx,ny){if(!BD.g.visible)return null;cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);const h=rc.intersectObjects(BD.items.filter(o=>o.op>.5&&!o.fly).map(o=>o.m),false)[0];return h?BD.items.find(o=>o.m===h.object):null};
+ const sl=bdFreeSlot(),it={i,x:sl[0],y:sl[1],tilt:0,ttilt:0,lift:0,drag:false};BD.items.push(it);
+ const d=wrap(BD.a-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=BD.a;c.bd=true;// what you see does not move
+ BD.g.updateMatrixWorld(true);c.g.position.copy(bdPos(it,new THREE.Vector3()));c.g.rotation.y=-c.a;c.g.updateMatrixWorld(true);
+ layout();back();sfx("tick")};
+// "On your board" inside a landscape: take it off the board; it goes back among the cards and you leave through its card
+BD.remove=function(i){const it=BD.has(i);if(!it)return;BD.items.splice(BD.items.indexOf(it),1);const c=cards[i];c.bd=false;layout();
+ if(act===i){const d=wrap(c.ta-c.a);c.wd.g.children[0].rotation.y+=d;c.poi.rotation.y+=d;c.a=c.ta}
+ addbLabel();sfx("tick")};
+BD.pick=function(nx,ny){if(!BD.g.visible||act>=0)return null;cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);
+ const h=rc.intersectObjects(BD.items.map(o=>cards[o.i].paper),false)[0];return h?BD.items.find(o=>cards[o.i].paper===h.object):null};
 BD.point=function(nx,ny){BD.g.updateMatrixWorld();V.set(0,0,1).applyQuaternion(BD.g.quaternion);BD.pl.setFromNormalAndCoplanarPoint(V,BD.g.position);
  cam.updateMatrixWorld();rc.setFromCamera({x:nx,y:ny},cam);const q=new THREE.Vector3();if(!rc.ray.intersectPlane(BD.pl,q))return null;return BD.g.worldToLocal(q)};
-// entering from the board: the card takes the polaroid's place (same size), then the usual way in
-BD.enter=function(it){const c=cards[it.i];if(act>=0||dir||BD.pending)return;
- const w=BD.g.localToWorld(V.set(it.x,BD.cy+it.y+PH,.02).clone());c.bd={pos:w.sub(new THREE.Vector3(0,1.93,0))};c.a=BD.a;c.fi=null;c.fo=null;
- it.opT=0;it.ttilt=0;BD.pending={i:it.i,t:t+.45};sfx("tick")};
+// entering from the board: the window straightens, then the usual way in
+BD.toTop=it=>{BD.items.splice(BD.items.indexOf(it),1);BD.items.push(it)};
+BD.enter=function(it){if(act>=0||dir||BD.pending)return;BD.toTop(it);it.ttilt=0;BD.pending={i:it.i,t:t+.3};sfx("tick")};
+const BP=new THREE.Vector3();
 function bdTick(){
  BD.g.visible=!WZ.on&&p<.58&&!AR.on;BD.empty.material.opacity=BD.items.length?0:.9;
- if(BD.pending&&t>=BD.pending.t){const i=BD.pending.i;BD.pending=null;cards[i].bdIn=true;go(i)}
- cards.forEach((c,i)=>{const it=BD.has(i);
-  if(c.bdIn&&act<0&&dir===0){c.bdIn=false;c.bdx=t;if(it){it.opT=1;it.ttilt=(srand()-.5)*.18}}
-  if(c.bdx!=null&&t-c.bdx>.5&&(!it||it.op>.97)){c.bd=null;c.bdx=null;c.fo=null;c.a=c.ta;c.fi=t}});
- BD.items.forEach(it=>{it.op+=(it.opT-it.op)*.2;if(Math.abs(it.opT-it.op)<.01)it.op=it.opT;
-  let x=it.x,y=it.y,z=.02,sc=1,ry=0;
-  if(it.fly){const k=sm((t-it.fly.t0)/1.4),u=1-k;x=it.fly.s.x*u+it.x*k;y=(it.fly.s.y-BD.cy-PH/KS)*u+it.y*k;z=it.fly.s.z*u+(.02+.25*Math.sin(k*PI))*k;sc=(1/KS)*u+k;ry=it.fly.ry*u;it.op=Math.min(1,(t-it.fly.t0)/.3);if(k>=1)it.fly=null}
-  else{if(it.drag){it.x+=(it.tx-it.x)*.35;it.y+=(it.ty-it.y)*.35}x=it.x;y=it.y}
-  it.lift+=((it.drag?1:0)-it.lift)*(it.drag?.18:.1);it.tilt+=(it.ttilt-it.tilt)*.12;
-  const pop=it.pop?Math.max(0,1-(t-it.pop)/.5):0;
-  z+=.16*it.lift;sc*=1+.06*it.lift+.08*Math.sin(pop*PI);
-  it.m.position.set(x,BD.cy+y,z);it.m.rotation.set(0,ry,it.tilt);it.m.scale.setScalar(sc);it.m.material.opacity=it.op;it.m.renderOrder=it.drag?38:36;
-  it.sh.position.set(x+.025+.07*it.lift,BD.cy+y-.03-.07*it.lift,z-.01);it.sh.rotation.copy(it.m.rotation);it.sh.scale.setScalar(sc*(1+.08*it.lift));it.sh.material.opacity=it.op*(it.fly?0:.5-.2*it.lift);it.sh.renderOrder=it.drag?37:35;
-  // photos never draw inside a landscape window (stencil 0 = room), except the one turning into / out of that window
-  const own=!!cards[it.i].bd;[it.m.material,it.sh.material].forEach(m=>{m.stencilWrite=!own;m.stencilRef=0;m.stencilFunc=THREE.EqualStencilFunc;m.stencilZPass=THREE.KeepStencilOp;m.stencilFail=THREE.KeepStencilOp;m.stencilZFail=THREE.KeepStencilOp})})}
+ if(BD.pending&&t>=BD.pending.t){const i=BD.pending.i;BD.pending=null;go(i)}
+ if(BD.wasAct>=0&&act<0){const it=BD.has(BD.wasAct);if(it)it.ttilt=(srand()-.5)*.18}BD.wasAct=act;
+ BD.items.forEach(it=>{if(it.drag){it.x+=(it.tx-it.x)*.35;it.y+=(it.ty-it.y)*.35}
+  it.lift+=((it.drag?1:0)-it.lift)*(it.drag?.18:.1);it.tilt+=(it.ttilt-it.tilt)*.12});
+ BD.g.updateMatrixWorld(true);
+ cards.forEach((c,i)=>{const it=c.bd&&BD.has(i),on=i===act,sp=c.wd.g.children[0];
+  c.paper.visible=c.pshadow.visible=!!it;if(!it){c.win.renderOrder=5;sp.renderOrder=10;return}
+  const base=40+BD.items.indexOf(it)*4;c.pshadow.renderOrder=base;c.paper.renderOrder=base+1;c.win.renderOrder=base+2;sp.renderOrder=base+3;
+  const k=on?1-sm(p/.3):1,lf=it.lift;
+  c.paper.material.opacity=k*c.rv;c.pshadow.material.opacity=k*c.rv*(.5-.2*lf);
+  c.piv.rotation.z=it.tilt;c.win.rotation.z=it.tilt;c.pshadow.position.set((.025+.07*lf)/KS,(-.03-.07*lf)/KS-PH/KS,-.01);
+  c.piv.scale.setScalar((on?KS+(1-KS)*sm(p/.35):KS)*(1+.06*lf))})}
 // "Add to board" button inside a landscape
 $("#addb").onclick=()=>BD.addFromWorld();
 function addbLabel(){const on=act>=0&&BD.has(act);$("#addb").innerHTML=(ico(on?"Check":"Pin")||"")+(on?"On your board":"Add to board");$("#addb").title=on?"Remove from your board":"Add to your travel board"}
@@ -783,9 +776,9 @@ function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(dir){p+=dir*dt/1.9;if(p>=1){p=1;dir=0}if(p<=0){p=0;dir=0;act=-1}}
  cards.forEach((c,i)=>{
-  if(act<0&&!c.bd)c.a+=(c.ta-c.a)*.06;
-  c.rv=WZ.reveal<-1.5?1:WZ.reveal<0?0:sm((t-WZ.reveal-c.rank*.12)/.6);if(c.fi!=null){c.rv=Math.min(c.rv,sm((t-c.fi)/.5));if(!c.bd&&t-c.fi>.6)c.fi=null}if(c.fo!=null)c.rv=Math.min(c.rv,1-sm((t-c.fo)/.35));const u2=c.bd?0:1-c.rv;
-  c.lift=(c.lift||0)+((i===tgt&&act<0?1:0)-(c.lift||0))*.12;const r=R-.35*c.lift+.6*u2;c.g.position.set(Math.sin(c.a)*r,Math.sin(t*.9+i*1.7)*.03+.04*c.lift-.25*u2,-Math.cos(c.a)*r);if(c.bd)c.g.position.copy(c.bd.pos);c.g.rotation.y=-c.a});
+  if(act<0&&!c.bd)c.a+=(c.ta-c.a)*.06;if(c.bd)c.a=BD.a;
+  c.rv=WZ.reveal<-1.5?1:WZ.reveal<0?0:sm((t-WZ.reveal-c.rank*.12)/.6);const u2=c.bd?0:1-c.rv;
+  c.lift=(c.lift||0)+((i===tgt&&act<0?1:0)-(c.lift||0))*.12;const r=R-.35*c.lift+.6*u2;c.g.position.set(Math.sin(c.a)*r,Math.sin(t*.9+i*1.7)*.03+.04*c.lift-.25*u2,-Math.cos(c.a)*r);if(c.bd){const it=BD.has(i);if(it){BD.g.updateMatrixWorld(true);bdPos(it,c.g.position)}}c.g.rotation.y=-c.a});
  if(WZ.reveal>=0&&t-WZ.reveal>1.4)WZ.reveal=-2;
  
  kk+=((p>=.999?1.3:.7)-kk)*.04;const k=kk,mo=down&&0;
@@ -799,8 +792,8 @@ function tick(now){
  cards.forEach((c,i)=>{
   const on=i===act;
   c.wd.g.scale.setScalar(on?.07+.93*sm(p):.07);
-  const kb=c.bd?KS+(1-KS)*(on?sm(p/.35):0):1;c.win.scale.setScalar((on?1+6*sm((p-.3)/.25):1)*kb);c.fr.scale.setScalar(kb);c.fr.position.y=1.93;
-  c.fr.visible=!on||p<.3;c.fm.opacity=(i===tgt?.95:.6)*(on?1:c.rv);
+  const kb=c.bd?(KS+(1-KS)*(on?sm(p/.35):0))*(1+.06*((BD.has(i)||{}).lift||0)):1;c.win.scale.setScalar((on?1+6*sm((p-.3)/.25):1)*kb);if(!c.bd)c.win.rotation.z=0;
+  c.fr.visible=(!on||p<.3)&&!c.bd;c.fm.opacity=(i===tgt?.95:.6)*(on?1:c.rv);
   const st=!on||p<.58;c.wd.M.forEach(m=>m.stencilWrite=st);
   const rv=on?1:c.rv;c.g.visible=(act<0||on||p<.97)&&rv>.001;c.wd.M[0].opacity=rv;c.lab.material.opacity=c.bd?0:rv;c.g.children[0].material.opacity=c.bd?0:rv;
   c.poi.visible=on&&p>.8;if(on)c.bk.rotation.y=cy+c.a-c.poi.rotation.y;
