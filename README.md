@@ -58,4 +58,5 @@ A web prototype: floating windows in a living room, each one a portal into a 360
 
 ## Headset mode (gaze)
 - A small reticle sits in the middle of the view. Look at a card, a polaroid, a wizard bubble, a hologram or a wizard button: a ring fills up in 2 s, then it is selected (entered, ticked or pressed). Inside a landscape, look down at the “Step back” footprints for 2 s to leave. A tap on the screen still selects at once.
+- The screen stays awake in the headset mode (Screen Wake Lock, or a tiny silent looping video on older phones); normal sleep comes back when you leave the mode.
 - To select the same thing again, look away and back. The dwell time is `GZ.DW` in `index.html`.
